@@ -6,7 +6,7 @@ export const SITE = {
   greenDoor: { z0: 13.0, z1: 14.0, h: 2.15 },
   windows: [[-6.4, 1.6], [3.6, 6.4]],
   kneeH: 0.72, windowTop: 2.7,
-  canopy: { x0: 0, x1: 14.5, z0: -10.5, z1: 6.4, y0: 4.35, slab: 0.22, fasciaH: 0.85 },
+  canopy: { x0: 0, x1: 14.5, z0: -10.5, z1: 6.4, y0: 4.35, slab: 0.22, fasciaH: 1.1 },
   pillars: [[11.2, -6.2], [11.2, 1.8]],
   islands: [[11.2, -6.2], [11.2, 1.8]],
   road: { x0: 24.2, x1: 31.6, center: 27.9 },

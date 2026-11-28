@@ -137,7 +137,7 @@ export function buildProps(ctx) {
   // (no price pole: the reference's roadside is just the lamps and the arrow sign)
   // vintage arrow sign on a post (unlit) at the lot entrance
   {
-    const ax = 17.5, az = 21.0;
+    const ax = 14.2, az = 19.8;
     b.cylinder('steel', [ax, 0, az], 0.06, 1.8, { segments: 10, subdiv: 2 });
     if (!mats.custom.signArrow) mats.define('signArrow', { map: signTexture('arrowSign'), roughness: 0.6, porosity: 0.3, wetRough: 0.2, side: THREE.DoubleSide, alphaTest: 0.5 });
     b.pushTRS(ax, 1.35, az, Math.PI * 0.05);

@@ -271,7 +271,7 @@ export function makeGroundMaterial(tex) {
       vec3 lotCol = aC.rgb * slabTone * vec3(0.3, 0.292, 0.275);
       float lotRough = aC.a;
       vec3 lotN = nC.rgb;
-      lotCol = mix(lotCol, aA.rgb * 0.9, patchM);
+      lotCol = mix(lotCol, aA.rgb * 0.6, patchM);
       lotRough = mix(lotRough, aA.a, patchM);
       lotN = mix(lotN, nA.rgb, patchM);
       lotCol *= 1.0 - joint * 0.55 * (1.0 - patchM);
@@ -279,7 +279,7 @@ export function makeGroundMaterial(tex) {
       float stain = smoothstep(0.55, 0.85, nzM.b) * smoothstep(0.3, 0.7, nzL.r);
       lotCol *= 1.0 - stain * 0.45;
       // road asphalt + markings
-      vec3 roadCol = aA.rgb * 0.75;
+      vec3 roadCol = aA.rgb * 0.55;
       float roadRough = aA.a;
       float cx = P.x - 27.9;
       float dash = step(0.0, sin(P.y * 6.2831853 / 12.0)) ;
