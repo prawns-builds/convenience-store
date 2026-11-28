@@ -149,10 +149,10 @@ export function buildProps(ctx) {
   }
   // vintage arrow sign on a post (unlit) at the lot entrance
   {
-    const ax = 20.2, az = 18.5;
+    const ax = 18.7, az = 19.4;
     b.cylinder('steel', [ax, 0, az], 0.06, 2.6, { segments: 10, subdiv: 2 });
     if (!mats.custom.signArrow) mats.define('signArrow', { map: signTexture('arrowSign'), roughness: 0.6, porosity: 0.3, wetRough: 0.2, side: THREE.DoubleSide, alphaTest: 0.5 });
-    b.pushTRS(ax, 2.3, az, Math.PI * 0.62);
+    b.pushTRS(ax, 2.1, az, Math.PI * 0.17);
     b.quad('signArrow', [0, 0, 0.04], [1, 0, 0], [0, 1, 0], 1.25, 0.47, { mode: 'vtx', subdiv: 4, uvFit: true });
     b.quad('signArrow', [0, 0, -0.04], [-1, 0, 0], [0, 1, 0], 1.25, 0.47, { mode: 'vtx', subdiv: 4, uvFit: true, uvFlipU: true });
     b.box('woodDark', [0, 0, 0], [2.3, 0.62, 0.07], { mode: 'vtx', subdiv: 3, skip: ['pz', 'nz'] });

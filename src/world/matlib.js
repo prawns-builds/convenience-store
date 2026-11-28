@@ -307,12 +307,12 @@ export function makeGroundMaterial(tex) {
       pud += smoothstep(0.5, -0.3, dShoulder) * 0.1;
       pud += smoothstep(16.0, 21.0, P.x) * (1.0 - wRoad) * 0.07; // ponding on the broken apron
       // under the canopy: wind-blown rain and run-off still leave sheets of water
-      float puddle = smoothstep(0.73, 0.78, pud) * mix(0.55, 1.0, exposure) * uRain;
+      float puddle = smoothstep(0.71, 0.77, pud) * mix(0.75, 1.0, exposure) * uRain;
       float damp = mix(0.82, 1.0, exposure);
       float wetAmt = damp * uRain;
       alb *= mix(1.0, 0.42, wetAmt * (1.0 - wGrass * 0.4));
       alb = mix(alb, alb * 0.35, puddle);
-      rgh = mix(rgh, mix(0.26, 0.22, exposure), wetAmt); // rough wet asphalt; puddles below are the mirrors
+      rgh = mix(rgh, mix(0.13, 0.22, exposure), wetAmt); // slick sheltered concrete; rough wet asphalt; puddles are the mirrors
       rgh = mix(rgh, 0.015, puddle);
       tN = normalize(mix(tN, vec3(0.0, 0.0, 1.0), max(puddle, wetAmt * 0.35)));
       // ripples in puddles and faint on wet ground

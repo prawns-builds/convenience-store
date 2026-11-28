@@ -24,10 +24,11 @@ function makeTreeVariant(seed, flat = 0.7) {
     geos.push(g);
     if (depth >= 3 || len < 0.6) {
       // foliage clusters around branch tips (flattened, acacia-like)
-      const n = 2 + Math.floor(r() * 3);
+      // denser, broader umbrella canopies (the reference's acacias read as solid flat crowns)
+      const n = 3 + Math.floor(r() * 3);
       for (let i = 0; i < n; i++) {
-        const c = p1.clone().add(new THREE.Vector3((r() - 0.5) * 1.6, (r() - 0.2) * 0.5, (r() - 0.5) * 1.6));
-        cards.push({ pos: c, size: 1.4 + r() * 1.2, rot: r() * Math.PI });
+        const c = p1.clone().add(new THREE.Vector3((r() - 0.5) * 1.9, (r() - 0.25) * 0.45, (r() - 0.5) * 1.9));
+        cards.push({ pos: c, size: 1.7 + r() * 1.4, rot: r() * Math.PI });
       }
       return;
     }
@@ -114,6 +115,13 @@ export function buildRoadside(ctx) {
     const x = 44 + r() * 160;
     placements.push([x, z, 0.8 + r() * 0.7]);
   }
+  // a dense acacia tree line just beyond the fence, layering back into the fog (reference)
+  for (let i = 0; i < 120; i++) {
+    const z = -200 + r() * 400;
+    const x = 40 + Math.pow(r(), 1.6) * 55;
+    if (Math.abs(z - 4) < 7 && x < 46) continue; // keep the near view across the road readable
+    placements.push([x, z, 0.95 + r() * 0.65]);
+  }
   // behind the store + north/south of the lot
   for (let i = 0; i < 70; i++) {
     let x, z;
@@ -168,7 +176,7 @@ export function buildRoadside(ctx) {
   }
   // weeds along the store façade base and in slab joints
   for (let i = 0; i < 60; i++) tuftAt(0.15 + r() * 0.35, -6.5 + r() * 21, 0.4 + r() * 0.4);
-  for (let i = 0; i < 40; i++) { const jx = Math.round((2 + r() * 20) / 4.5) * 4.5; tuftAt(jx + (r() - 0.5) * 0.1, -25 + r() * 55, 0.3 + r() * 0.3); }
+  for (let i = 0; i < 10; i++) { const jx = Math.round((2 + r() * 20) / 4.5) * 4.5; tuftAt(jx + (r() - 0.5) * 0.1, -25 + r() * 55, 0.2 + r() * 0.2); }
 
   // ------------------------------------------------------------ road signs
   {
