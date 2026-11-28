@@ -151,8 +151,9 @@ export function buildInterior(ctx) {
   }
 
   // ================================================================== COOLER BANK (back wall)
-  const CX0 = -9.7, CX1 = -8.82, CZ0 = -6.45, CZ1 = 2.55, CH = 2.2;
-  const nDoors = 12, dw = (CZ1 - CZ0) / nDoors;
+  // coolers on the north half of the back wall; the south half is open bottle shelving
+  const CX0 = -9.7, CX1 = -8.82, CZ0 = -6.45, CZ1 = -1.95, CH = 2.2;
+  const nDoors = 6, dw = (CZ1 - CZ0) / nDoors;
   b.region = 'int';
   b.box('plasticWhite', [CX0 + 0.04, CH / 2, (CZ0 + CZ1) / 2], [0.06, CH, CZ1 - CZ0], { faces: ['px'], lm: 14 });
   b.box('plasticBlack', [(CX0 + CX1) / 2, 0.14, (CZ0 + CZ1) / 2], [CX1 - CX0, 0.28, CZ1 - CZ0], { faces: ['px', 'py'], mode: 'vtx', subdiv: 2 });
@@ -165,7 +166,7 @@ export function buildInterior(ctx) {
   const hdr = mats.registerEmissive('emCoolerHeader', emissiveMaterial(0xffffff, 0.75, { map: signTexture('coolerHeader') }));
   b.quad('emCoolerHeader', [CX1 + 0.021, CH + 0.18, (CZ0 + CZ1) / 2], [0, 0, -1], [0, 1, 0], (CZ1 - CZ0) / 2 - 0.1, 0.15, { mode: 'none', uvFit: true });
   const shelfY = [0.42, 0.78, 1.14, 1.5, 1.86];
-  const deadSection = [8, 9];
+  const deadSection = [4];
   for (let i = 0; i < nDoors; i++) {
     const z0 = CZ0 + i * dw, z1 = z0 + dw;
     // interior wire shelves + stock
@@ -188,6 +189,56 @@ export function buildInterior(ctx) {
   }
   b.box('frame', [CX1 + 0.02, CH / 2, CZ1], [0.05, CH, 0.05], { mode: 'vtx', subdiv: 3 });
   b.boxCollider([(CX0 + CX1) / 2 + 0.1, 1, (CZ0 + CZ1) / 2], [CX1 - CX0 + 0.25, 2, CZ1 - CZ0]);
+
+  // ================================================================== BOTTLE SHELVING (back wall, south half)
+  // open wooden shelves stacked with coloured glass bottles under a warm strip light -- the
+  // reference store's back wall seen through the windows
+  {
+    const x0 = -9.7, x1 = -9.18, z0 = -1.82, z1 = 2.55, top = 2.25;
+    const xc = (x0 + x1) / 2, zc = (z0 + z1) / 2, L = z1 - z0;
+    b.region = 'int';
+    b.box('shelfWood', [x0 + 0.02, top / 2, zc], [0.04, top, L], { lm: 14, skip: ['nx'] });            // back panel
+    for (const e of [z0, z1]) b.box('shelfWood', [xc, top / 2, e], [x1 - x0, top, 0.04], { lm: 12 }); // sides
+    b.box('shelfWood', [xc + 0.02, top + 0.03, zc], [x1 - x0 + 0.06, 0.06, L + 0.06], { lm: 12 });     // crown
+    b.box('shelfWood', [xc, 0.08, zc], [x1 - x0, 0.16, L], { mode: 'vtx', subdiv: 3 });                // plinth
+    const shelfYs = [0.42, 0.78, 1.14, 1.5, 1.86];
+    // bottle sets: tall wine-style, squat whiskey-style, small sauce bottles; per-instance glass colour
+    const lathe = (prof) => new THREE.LatheGeometry(prof.map(([rr, yy]) => new THREE.Vector2(rr, yy)), 10);
+    const geoTall = lathe([[0, 0], [0.036, 0], [0.037, 0.012], [0.037, 0.2], [0.03, 0.235], [0.014, 0.27], [0.013, 0.31], [0.015, 0.315], [0, 0.315]]);
+    const geoSquat = lathe([[0, 0], [0.045, 0], [0.047, 0.01], [0.047, 0.15], [0.04, 0.172], [0.016, 0.19], [0.015, 0.22], [0, 0.22]]);
+    const geoSmall = lathe([[0, 0], [0.026, 0], [0.027, 0.01], [0.027, 0.1], [0.012, 0.13], [0.011, 0.16], [0, 0.16]]);
+    if (!mats.custom.bottleGlass) mats.define('bottleGlass', { color: 0xffffff, roughness: 0.07, metalness: 0.0, envIntensity: 1.6 });
+    const sets = [
+      ctx.instances('bottlesTall', geoTall, 'bottleGlass', { region: 'int', mode: 'inst' }),
+      ctx.instances('bottlesSquat', geoSquat, 'bottleGlass', { region: 'int', mode: 'inst' }),
+      ctx.instances('bottlesSmall', geoSmall, 'bottleGlass', { region: 'int', mode: 'inst' }),
+    ];
+    const glass = [0x6b2a10, 0x8a3c12, 0xa5561a, 0x3c1c0c, 0x2f4a1c, 0x5a1414, 0x8c7a3a, 0xc08a3a, 0x1e2a18, 0x7a1e16];
+    const n = new THREE.Vector3(1, 0, 0);
+    for (const y of shelfYs) {
+      b.box('shelfWood', [xc, y - 0.012, zc], [x1 - x0, 0.024, L - 0.04], { mode: 'vtx', subdiv: 3 });
+      let z = z0 + 0.06;
+      const kind = Math.floor(r() * 3);
+      while (z < z1 - 0.06) {
+        const k = r() < 0.7 ? kind : Math.floor(r() * 3);
+        const w = [0.078, 0.098, 0.058][k];
+        if (r() < 0.06) { z += w * 2; continue; }
+        const rows = k === 2 ? 3 : 2;
+        const col = new THREE.Color(glass[Math.floor(r() * glass.length)]);
+        for (let j = 0; j < rows; j++) {
+          const px = x1 - 0.06 - j * (w + 0.01);
+          if (px < x0 + 0.05) break;
+          const m = new THREE.Matrix4().compose(new THREE.Vector3(px, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6.28), new THREE.Vector3(1, 0.92 + r() * 0.16, 1));
+          sets[k].add(m, new THREE.Vector3(px + 0.06, y + 0.12, z), n, col);
+        }
+        z += w + 0.006;
+      }
+    }
+    b.boxCollider([xc, 1, zc], [x1 - x0, 2, L]);
+    // warm strip light under the crown, on the sales-floor circuit
+    b.box('emPendant', [x1 + 0.02, top - 0.04, zc], [0.03, 0.02, L - 0.2], { mode: 'none' });
+    ctx.light({ kind: 'tube', group: GROUP.STORE, a: [x1 + 0.12, top - 0.06, z0 + 0.15], b: [x1 + 0.12, top - 0.06, z1 - 0.15], color: 0xffb070, intensity: 3.2, axis: [-0.5, -1, 0], lambert: 0.6, cone: [-0.2, 0.3], range: 6, soft: 0.25 });
+  }
 
   // ================================================================== COUNTER
   const KZ0 = 4.2, KZ1 = 4.92, KX0 = -4.3, KX1 = -0.55;

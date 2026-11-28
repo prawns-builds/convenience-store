@@ -27,6 +27,7 @@ export const MATS = {
   metalYellow: { tex: 'metal', paint: 0xb88a1c, porosity: 0.2, wetRough: 0.12 },
   metalShelf: { color: 0xc4bfae, roughness: 0.55, metalness: 0.15, grime: 0.12 },
   shelfWood: { tex: 'wood', color: 0x9c7a58, roughness: 0.62, grime: 0.15 },
+  headerWood: { tex: 'wood', color: 0x4a3a2c, porosity: 0.5, wetRough: 0.3, grime: 0.3 },
   frame: { color: 0x1d1f20, roughness: 0.5, metalness: 0.6 },
   aluminum: { color: 0x8c8e8e, roughness: 0.35, metalness: 0.9 },
   steel: { color: 0x6c6d6c, roughness: 0.5, metalness: 0.85 },

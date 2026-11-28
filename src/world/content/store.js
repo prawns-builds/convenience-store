@@ -202,7 +202,7 @@ export function buildStore(ctx) {
   buildDoor(ctx, { kind: 'steel', hinge: [-0.06, 0, GD.z1], width: GD.z1 - GD.z0, height: GD.h, axis: 'z', swing: 1, mirror: true, region: 'ext', name: 'sideDoor', mat: 'metalGreen', locked: true });
 
   // rolled shutter housing above storefront
-  b.box('metalDark', [0.18, 2.98, (SITE.windows[0][0] + SITE.windows[1][1]) / 2], [0.36, 0.42, SITE.windows[1][1] - SITE.windows[0][0] + 0.2], { lm: 12 });
+  b.box('headerWood', [0.18, 2.98, (SITE.windows[0][0] + SITE.windows[1][1]) / 2], [0.36, 0.42, SITE.windows[1][1] - SITE.windows[0][0] + 0.2], { lm: 12 });
   b.box('metalDark', [0.05, 3.32, (S.z0 + S.z1) / 2], [0.1, 0.08, S.z1 - S.z0], { mode: 'vtx', subdiv: 1 });
 
   // downspouts + conduit
