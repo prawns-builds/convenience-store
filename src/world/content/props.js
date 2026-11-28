@@ -134,25 +134,13 @@ export function buildProps(ctx) {
     b.boxCollider([cx, 0.8, cz], [w, 1.6, d]);
   }
 
-  // ------------------------------------------------------------ price pole sign (lit) near the road
-  {
-    const sx = 21.6, sz = -7.5;
-    for (const dz of [-0.75, 0.75]) b.cylinder('steel', [sx, 0, sz + dz], 0.09, 5.2, { segments: 12, subdiv: 2 });
-    b.circleCollider([sx, 0, sz - 0.75], 0.15, 0, 2); b.circleCollider([sx, 0, sz + 0.75], 0.15, 0, 2);
-    const y0 = 5.0, h = 2.6, w = 2.0;
-    b.box('metalDark', [sx, y0 + h / 2, sz], [0.36, h + 0.1, w + 0.1], { mode: 'vtx', subdiv: 3 });
-    // the price sign's lamps are long dead (the reference has no lit sign by the road)
-    const tex = signTexture('priceSign');
-    if (!mats.custom.priceSignDead) mats.define('priceSignDead', { map: tex, roughness: 0.45, porosity: 0.15, wetRough: 0.1 });
-    b.quad('priceSignDead', [sx + 0.181, y0 + h / 2, sz], [0, 0, -1], [0, 1, 0], w / 2, h / 2, { mode: 'vtx', subdiv: 3, uvFit: true });
-    b.quad('priceSignDead', [sx - 0.181, y0 + h / 2, sz], [0, 0, 1], [0, 1, 0], w / 2, h / 2, { mode: 'vtx', subdiv: 3, uvFit: true });
-  }
+  // (no price pole: the reference's roadside is just the lamps and the arrow sign)
   // vintage arrow sign on a post (unlit) at the lot entrance
   {
-    const ax = 18.7, az = 19.4;
-    b.cylinder('steel', [ax, 0, az], 0.06, 2.6, { segments: 10, subdiv: 2 });
+    const ax = 17.5, az = 21.0;
+    b.cylinder('steel', [ax, 0, az], 0.06, 1.8, { segments: 10, subdiv: 2 });
     if (!mats.custom.signArrow) mats.define('signArrow', { map: signTexture('arrowSign'), roughness: 0.6, porosity: 0.3, wetRough: 0.2, side: THREE.DoubleSide, alphaTest: 0.5 });
-    b.pushTRS(ax, 2.1, az, Math.PI * 0.17);
+    b.pushTRS(ax, 1.35, az, Math.PI * 0.05);
     b.quad('signArrow', [0, 0, 0.04], [1, 0, 0], [0, 1, 0], 1.25, 0.47, { mode: 'vtx', subdiv: 4, uvFit: true });
     b.quad('signArrow', [0, 0, -0.04], [-1, 0, 0], [0, 1, 0], 1.25, 0.47, { mode: 'vtx', subdiv: 4, uvFit: true, uvFlipU: true });
     b.box('woodDark', [0, 0, 0], [2.3, 0.62, 0.07], { mode: 'vtx', subdiv: 3, skip: ['pz', 'nz'] });

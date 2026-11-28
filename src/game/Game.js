@@ -64,7 +64,7 @@ export class Game {
     const p = this.params;
     if (p.has('flash')) this.flashlight.on = true;
     if (p.has('blackout')) { this.world.setGroupLevel(GROUP.STORE, 0); this.world.setGroupLevel(GROUP.LAMP, 0); }
-    if (!p.has('cam')) this.player.setPose(16.8, 1.52, 25.5, THREE.MathUtils.degToRad(22), THREE.MathUtils.degToRad(-1)); // reference opening shot: lot edge by the road, store and canopy ahead, street lights receding right
+    if (!p.has('cam')) this.player.setPose(12.0, 1.52, 25.0, THREE.MathUtils.degToRad(17), THREE.MathUtils.degToRad(-1)); // reference opening shot: lot edge by the road, store and canopy ahead, street lights receding right
     // rain + its light set (exterior static lights + street light heads)
     this.rain = new Rain(this.world.scene, this.quality);
     this.dust = new Dust(this.world.scene, this.quality);

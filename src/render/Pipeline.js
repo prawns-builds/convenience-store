@@ -271,7 +271,10 @@ export class Pipeline {
       const pw = g.power * lv;
       if (pw <= 1e-4) continue;
       const dx = g.pos.x - camPos.x, dy = g.pos.y - camPos.y, dz = g.pos.z - camPos.z;
-      g._score = pw / (dx * dx + dy * dy + dz * dz + 40);
+      const d2 = dx * dx + dy * dy + dz * dz;
+      // exterior halos stay visible far down the highway (linear falloff for ranking);
+      // interior glows only matter up close
+      g._score = g.exterior ? pw / (Math.sqrt(d2) + 8) : pw / (d2 + 40);
       g._pw = pw;
       sel.push(g);
     }

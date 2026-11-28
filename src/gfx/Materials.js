@@ -201,6 +201,11 @@ if (uMottle > 0.0) {
   float fine = texture2D(uNoiseTex, vWorldX.xz * 1.3 + 0.21).b;
   diffuseColor.rgb *= mix(1.0, 0.4 + 0.2 * fine, dark * uMottle);
   diffuseColor.rgb *= mix(vec3(1.0), vec3(0.9, 0.96, 0.88), dark * uMottle);
+  // formwork panel seams: long lines every 2.4 m along x, every 4.8 m along z
+  vec2 sp = vWorldX.xz / vec2(2.44, 4.88);
+  vec2 sd = abs(fract(sp) - 0.5) * vec2(2.44, 4.88);       // distance (m) from the panel centre line
+  float seam = max(smoothstep(1.205, 1.215, sd.x), smoothstep(2.425, 2.435, sd.y) * 0.7);
+  diffuseColor.rgb *= 1.0 - 0.45 * seam * uMottle;
 }
 if (uGrime > 0.0) {
   float g = nzA.r * 0.7 + nzA.g * 0.3;

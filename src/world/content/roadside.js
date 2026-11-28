@@ -28,7 +28,7 @@ function makeTreeVariant(seed, flat = 0.7) {
       const n = 3 + Math.floor(r() * 3);
       for (let i = 0; i < n; i++) {
         const c = p1.clone().add(new THREE.Vector3((r() - 0.5) * 1.9, (r() - 0.25) * 0.45, (r() - 0.5) * 1.9));
-        cards.push({ pos: c, size: 1.7 + r() * 1.4, rot: r() * Math.PI });
+        cards.push({ pos: c, size: 2.1 + r() * 1.7, rot: r() * Math.PI });
       }
       return;
     }
@@ -40,7 +40,7 @@ function makeTreeVariant(seed, flat = 0.7) {
       branch(p1, nd, len * (0.62 + r() * 0.2), rad * 0.62, depth + 1);
     }
   };
-  branch(new THREE.Vector3(0, 0, 0), new THREE.Vector3((r() - 0.5) * 0.15, 1, (r() - 0.5) * 0.15).normalize(), 2.2 + r() * 1.4, 0.2 + r() * 0.08, 0);
+  branch(new THREE.Vector3(0, 0, 0), new THREE.Vector3((r() - 0.5) * 0.15, 1, (r() - 0.5) * 0.15).normalize(), 1.7 + r() * 1.1, 0.2 + r() * 0.08, 0);
   // merge trunk geometry
   let count = 0; for (const g of geos) count += g.attributes.position.count;
   const pos = new Float32Array(count * 3), nrm = new Float32Array(count * 3), uv = new Float32Array(count * 2);
@@ -69,7 +69,8 @@ export function buildRoadside(ctx) {
   const armCurve = new THREE.CubicBezierCurve3(new THREE.Vector3(0, SITE.streetH - 0.32, 0), new THREE.Vector3(0, SITE.streetH + 0.45, 0), new THREE.Vector3(0.85, SITE.streetH + 0.62, 0), new THREE.Vector3(2.05, SITE.streetH + 0.16, 0));
   const armGeo = new THREE.TubeGeometry(armCurve, 16, 0.045, 6, false);
   const headGeo = new THREE.CylinderGeometry(0.11, 0.17, 0.62, 10, 1).rotateZ(Math.PI / 2 - 0.22).translate(2.3, SITE.streetH + 0.07, 0);
-  const lensGeo = new THREE.BoxGeometry(0.6, 0.02, 0.24).translate(2.35, SITE.streetH - 0.04, 0);
+  // glowing lens just under the head (the head's underside sits at ~streetH - 0.09)
+  const lensGeo = new THREE.BoxGeometry(0.44, 0.05, 0.2).translate(2.36, SITE.streetH - 0.115, 0);
   const merge = (gs) => {
     let n = 0; for (const g of gs) n += g.attributes.position.count;
     const out = new THREE.BufferGeometry();
@@ -118,8 +119,7 @@ export function buildRoadside(ctx) {
   // a dense acacia tree line just beyond the fence, layering back into the fog (reference)
   for (let i = 0; i < 120; i++) {
     const z = -200 + r() * 400;
-    const x = 40 + Math.pow(r(), 1.6) * 55;
-    if (Math.abs(z - 4) < 7 && x < 46) continue; // keep the near view across the road readable
+    const x = 47 + Math.pow(r(), 1.4) * 60;   // starts well past the fence: hazy, layered
     placements.push([x, z, 0.95 + r() * 0.65]);
   }
   // behind the store + north/south of the lot
