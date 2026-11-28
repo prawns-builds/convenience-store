@@ -1,44 +1,36 @@
 import * as THREE from 'three';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { SITE } from '../site.js';
 import { GROUP } from '../World.js';
 import { signTexture } from '../../gfx/CanvasTextures.js';
 
 const C = SITE.canopy;
 
-function pump(b, x, z, rotY, num) {
+// Slim vintage pump: tall white cabinet in two pressed sections, small dark display, nozzle
+// holster on the narrow side with the hose looping to the ground (like the reference).
+function pump(b, x, z, rotY) {
   b.pushTRS(x, 0.18, z, rotY);
-  // base plinth
-  b.box('metalDark', [0, 0.07, 0], [0.62, 0.14, 0.86], { mode: 'vtx', subdiv: 3 });
-  // main body
-  b.box('metalCream', [0, 0.14 + 0.78, 0], [0.5, 1.56, 0.72], { mode: 'vtx', subdiv: 6 });
-  // dark stripe band
-  b.box('metalDark', [0, 0.98, 0], [0.515, 0.08, 0.735], { mode: 'vtx', subdiv: 4 });
-  // head (wider, rounded top approximated by a half cylinder)
-  b.box('metalCream', [0, 1.84, 0], [0.56, 0.36, 0.78], { mode: 'vtx', subdiv: 6 });
-  b.pushEuler(0, 2.02, 0, -Math.PI / 2, 0, 0);
-  b.cylinder('metalCream', [0, -0.39, 0], 0.28, 0.78, { segments: 14, arc: Math.PI, mode: 'vtx', caps: [true, true], subdiv: 4 });
-  b.pop();
-  // display windows both sides (dark glass) + price digits frame
+  b.box('metalDark', [0, 0.05, 0], [0.56, 0.1, 0.5], { mode: 'vtx', subdiv: 3 });
+  b.box('metalWhite', [0, 0.1 + 0.5, 0], [0.5, 1.0, 0.44], { mode: 'vtx', subdiv: 6 });
+  b.box('metalDark', [0, 1.115, 0], [0.506, 0.03, 0.446], { mode: 'vtx', subdiv: 3 });
+  b.box('metalWhite', [0, 1.13 + 0.33, 0], [0.5, 0.66, 0.44], { mode: 'vtx', subdiv: 6 });
+  b.geometry('metalWhite', new RoundedBoxGeometry(0.53, 0.08, 0.47, 2, 0.03).translate(0, 1.83, 0), { mode: 'vtx' });
   for (const s of [1, -1]) {
-    b.box('plasticBlack', [s * 0.282, 1.84, 0], [0.012, 0.24, 0.6], { mode: 'vtx', subdiv: 4 });
-    b.box('metalWhite', [s * 0.255, 1.42, 0], [0.012, 0.36, 0.5], { mode: 'vtx', subdiv: 4 });
-    b.box('plasticBlack', [s * 0.262, 1.48, 0], [0.008, 0.08, 0.36], { mode: 'vtx', subdiv: 3 });
-    b.box('plasticBlack', [s * 0.262, 1.36, 0], [0.008, 0.08, 0.36], { mode: 'vtx', subdiv: 3 });
+    b.box('plasticBlack', [s * 0.252, 1.57, 0], [0.008, 0.17, 0.28], { mode: 'vtx', subdiv: 3 });
+    b.box('metalCream', [s * 0.253, 1.32, 0], [0.006, 0.12, 0.3], { mode: 'vtx', subdiv: 2 });
+    b.box('plasticBlack', [s * 0.254, 1.32, 0], [0.004, 0.035, 0.2], { mode: 'vtx', subdiv: 2 });
   }
-  // nozzle holster + nozzle on +z side
-  b.box('metalDark', [0, 1.15, 0.39], [0.16, 0.22, 0.08], { mode: 'vtx', subdiv: 4 });
-  b.box('plasticBlack', [0, 1.2, 0.45], [0.06, 0.2, 0.06], { mode: 'vtx', subdiv: 4 });
-  b.box('steel', [0, 1.06, 0.47], [0.025, 0.12, 0.025], { mode: 'vtx', subdiv: 3 });
-  // hose: tube curve from top-side down and back up to the nozzle
+  // holster + nozzle on +z
+  b.box('metalDark', [0, 1.28, 0.235], [0.12, 0.2, 0.05], { mode: 'vtx', subdiv: 3 });
+  b.box('plasticBlack', [0, 1.3, 0.275], [0.05, 0.17, 0.05], { mode: 'vtx', subdiv: 3 });
+  b.box('steel', [0, 1.18, 0.29], [0.022, 0.1, 0.022], { mode: 'vtx', subdiv: 2 });
   const pts = [
-    new THREE.Vector3(0, 1.66, 0.37), new THREE.Vector3(0, 1.4, 0.5), new THREE.Vector3(0.02, 0.6, 0.56),
-    new THREE.Vector3(0.03, 0.25, 0.52), new THREE.Vector3(0.02, 0.4, 0.47), new THREE.Vector3(0, 1.08, 0.46),
+    new THREE.Vector3(0, 1.62, 0.23), new THREE.Vector3(0.02, 1.45, 0.34), new THREE.Vector3(0.05, 0.7, 0.4),
+    new THREE.Vector3(0.06, 0.2, 0.36), new THREE.Vector3(0.04, 0.35, 0.3), new THREE.Vector3(0, 1.2, 0.3),
   ];
-  const curve = new THREE.CatmullRomCurve3(pts);
-  const tube = new THREE.TubeGeometry(curve, 28, 0.018, 6, false);
-  b.geometry('rubber', tube, { mode: 'vtx' });
+  b.geometry('rubber', new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 28, 0.017, 6, false), { mode: 'vtx' });
   b.pop();
-  b.boxCollider([x, 1.0, z], [0.7, 2.0, 0.9]);
+  b.boxCollider([x, 1.0, z], [0.62, 2.0, 0.62]);
 }
 
 function barrel(b, x, z, y0 = 0.0, colors = ['metalDark', 'metalWhite']) {
@@ -87,24 +79,13 @@ export function buildCanopy(ctx) {
     b.box('steel', [px, C.y0 - 0.04, pz], [1.55, 0.08, 0.16], { mode: 'vtx', subdiv: 3 });
   }
 
-  // pump islands + pumps + barrels + bollards
+  // pump islands: plain raised concrete slabs, one slim pump beside each pillar + a barrel
   for (let i = 0; i < SITE.islands.length; i++) {
     const [ix, iz] = SITE.islands[i];
-    const L = 5.6;
-    b.box('curb', [ix, 0.09, iz], [1.3, 0.18, L], { lm: 16, skip: ['ny'] });
-    // painted nose ends
-    for (const e of [-1, 1]) b.box('metalYellow', [ix, 0.09, iz + e * (L / 2 + 0.03)], [1.3, 0.18, 0.06], { mode: 'vtx', subdiv: 3 });
-    pump(b, ix, iz + 1.55, 0, i * 2 + 1);
-    pump(b, ix, iz - 1.55, Math.PI, i * 2 + 2);
-    barrel(b, ix + 0.05, iz + 2.55, 0.18, i === 0 ? ['metalDark', 'metalWhite'] : ['metalGreen', 'metalWhite']);
-    // bollards (filled steel pipe, yellow)
-    for (const e of [-1, 1]) {
-      b.cylinder('metalYellow', [ix + e * 0.42, 0.18, iz + e * (L / 2 - 0.25)], 0.085, 1.05, { segments: 12, subdiv: 4 });
-      b.circleCollider([ix + e * 0.42, 0, iz + e * (L / 2 - 0.25)], 0.12, 0, 1.2);
-    }
-    // squeegee bucket on pillar side
-    b.cylinder('plasticGrey', [ix - 0.42, 0.18, iz - 0.55], 0.13, 0.32, { segments: 12, subdiv: 4 });
-    b.box('metalDark', [ix - 0.32, 1.35, iz - 0.0], [0.16, 0.35, 0.28], { mode: 'vtx', subdiv: 4 });
+    const L = 4.0;
+    b.box('curb', [ix, 0.09, iz], [1.15, 0.18, L], { lm: 16, skip: ['ny'] });
+    pump(b, ix, iz + 1.15, 0);
+    barrel(b, ix + 0.04, iz - 1.0, 0.18, i === 0 ? ['metalDark', 'metalWhite'] : ['metalGreen', 'metalWhite']);
   }
   // barrel near the store corner under canopy (like reference)
   barrel(b, 0.65, -4.9, 0.0, ['metalDark', 'metalWhite']);
@@ -115,13 +96,12 @@ export function buildCanopy(ctx) {
   ];
   for (const [fx, fz, state] of fixtures) {
     const y = C.y0 - 0.06;
-    b.box('metalWhite', [fx, y + 0.03, fz], [0.11, 0.05, 1.32], { mode: 'vtx', subdiv: 4 });
+    // single bare tube on a slim batten (as in the reference)
+    b.box('metalWhite', [fx, y + 0.025, fz], [0.06, 0.035, 1.5], { mode: 'vtx', subdiv: 4 });
     const em = state === 'dead' ? 'plasticWhite' : state === 'flicker' ? 'emTubeFlicker' : 'emTube';
-    for (const dx of [-0.028, 0.028]) {
-      b.pushEuler(fx + dx, y - 0.015, fz, Math.PI / 2, 0, 0);
-      b.cylinder(em, [0, -0.62, 0], 0.014, 1.24, { segments: 8, mode: state === 'dead' ? 'vtx' : 'none', caps: [true, true] });
-      b.pop();
-    }
+    b.pushEuler(fx, y - 0.02, fz, Math.PI / 2, 0, 0);
+    b.cylinder(em, [0, -0.71, 0], 0.016, 1.42, { segments: 8, mode: state === 'dead' ? 'vtx' : 'none', caps: [true, true] });
+    b.pop();
     if (state === 'dead') continue;
     // up-spill from the open channel lighting the slab around the fixture
     // bare tubes throw as much light up as down: a bright wash on the slab around each fixture

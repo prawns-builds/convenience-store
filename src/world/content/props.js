@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { SITE } from '../site.js';
 import { signTexture } from '../../gfx/CanvasTextures.js';
-import { emissiveMaterial } from '../../gfx/Materials.js';
 import { GROUP } from '../World.js';
 
 // Exterior props along the façade + lot: wall lamps, tin signs, ICE merchandiser, bench,
@@ -142,12 +141,11 @@ export function buildProps(ctx) {
     b.circleCollider([sx, 0, sz - 0.75], 0.15, 0, 2); b.circleCollider([sx, 0, sz + 0.75], 0.15, 0, 2);
     const y0 = 5.0, h = 2.6, w = 2.0;
     b.box('metalDark', [sx, y0 + h / 2, sz], [0.36, h + 0.1, w + 0.1], { mode: 'vtx', subdiv: 3 });
+    // the price sign's lamps are long dead (the reference has no lit sign by the road)
     const tex = signTexture('priceSign');
-    const em = mats.registerEmissive('emPriceSign', emissiveMaterial(0xffffff, 2.2, { map: tex }));
-    b.quad('emPriceSign', [sx + 0.181, y0 + h / 2, sz], [0, 0, -1], [0, 1, 0], w / 2, h / 2, { mode: 'none', uvFit: true });
-    b.quad('emPriceSign', [sx - 0.181, y0 + h / 2, sz], [0, 0, 1], [0, 1, 0], w / 2, h / 2, { mode: 'none', uvFit: true });
-    ctx.light({ kind: 'rect', pos: [sx + 0.6, y0 + h / 2, sz], u: [0, 0, 1], v: [0, 1, 0], size: [w, h], color: 0xfff0e0, intensity: 5, axis: [1, 0, 0], lambert: 1, cone: [-0.05, 0.2], range: 14, soft: 0.6, glow: { power: 1.0, exterior: true, down: 0.0, color: 0xfff0e0 } });
-    ctx.light({ kind: 'rect', pos: [sx - 0.6, y0 + h / 2, sz], u: [0, 0, 1], v: [0, 1, 0], size: [w, h], color: 0xfff0e0, intensity: 5, axis: [-1, 0, 0], lambert: 1, cone: [-0.05, 0.2], range: 14, soft: 0.6 });
+    if (!mats.custom.priceSignDead) mats.define('priceSignDead', { map: tex, roughness: 0.45, porosity: 0.15, wetRough: 0.1 });
+    b.quad('priceSignDead', [sx + 0.181, y0 + h / 2, sz], [0, 0, -1], [0, 1, 0], w / 2, h / 2, { mode: 'vtx', subdiv: 3, uvFit: true });
+    b.quad('priceSignDead', [sx - 0.181, y0 + h / 2, sz], [0, 0, 1], [0, 1, 0], w / 2, h / 2, { mode: 'vtx', subdiv: 3, uvFit: true });
   }
   // vintage arrow sign on a post (unlit) at the lot entrance
   {

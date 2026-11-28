@@ -424,7 +424,7 @@ vec4 raw(vec2 uv) {
     float w = 0.018 * (1.0 - t) + 0.002;
     float d = abs(uv.x - x);
     float m = 1.0 - smoothstep(w * 0.6, w, d);
-    if (m > a) { a = m; col = mix(vec3(0.05, 0.07, 0.025), vec3(0.16, 0.16, 0.07), t * (0.5 + 0.5 * hash11(fi))); }
+    if (m > a) { a = m; col = mix(vec3(0.03, 0.05, 0.02), vec3(0.075, 0.095, 0.04), t * (0.5 + 0.5 * hash11(fi))); }
   }
   return vec4(col, step(0.5, a));
 }

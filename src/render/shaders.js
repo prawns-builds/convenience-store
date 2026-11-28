@@ -272,7 +272,7 @@ void main() {
   } else {
     od = heightFogOD(uCamPos, rd, fs, tMax);
   }
-  if (sky) od = max(od, 0.0) * 0.75;
+  if (sky) od = max(od, 0.0) * 0.4; // keep the luminous horizon and cloud forms readable
   float T = exp(-od);
   vec3 fogCol = mix(uFogColor, uFogColorHigh, clamp(rd.y * 2.5 + 0.2, 0.0, 1.0));
   fogCol *= 1.0 + uLightning * 6.0;

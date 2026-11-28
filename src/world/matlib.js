@@ -13,9 +13,9 @@ export const MATS = {
   stuccoDark: { tex: 'stucco', paint: 0x5f5e52, porosity: 0.6, wetRough: 0.3, grime: 0.4, streaks: true },
   stuccoBand: { tex: 'stucco', paint: 0x3b574b, porosity: 0.5, wetRough: 0.25, grime: 0.3, streaks: true },
   stuccoRear: { tex: 'stucco', paint: 0x83806e, porosity: 0.6, wetRough: 0.3, grime: 0.45, streaks: true },
-  pillarWhite: { tex: 'stucco', paint: 0xdedad0, porosity: 0.5, wetRough: 0.25, grime: 0.3, uvMul: 0.5 },
+  pillarWhite: { tex: 'stucco', paint: 0xf2eee4, porosity: 0.5, wetRough: 0.25, grime: 0.3, uvMul: 0.5, peel: 0.42 },
   pillarGreen: { tex: 'stucco', paint: 0x2c4a3e, porosity: 0.5, wetRough: 0.25, grime: 0.2, uvMul: 0.5 },
-  canopyUnder: { tex: 'concrete', color: 0xffffff, porosity: 0.6, wetRough: 0.3, grime: 0.26 },
+  canopyUnder: { tex: 'concrete', color: 0xffffff, porosity: 0.6, wetRough: 0.3, grime: 0.2, mottle: 0.85 },
   roof: { tex: 'asphalt', color: 0x888888, porosity: 0.3, wetRough: 0.15 },
   brick: { tex: 'stucco', paint: 0x5a3328, porosity: 0.6, wetRough: 0.3, grime: 0.4 },
   metalWhite: { tex: 'metal', paint: 0xe2dccb, porosity: 0.2, wetRough: 0.12 },
@@ -26,6 +26,7 @@ export const MATS = {
   metalBlue: { tex: 'metal', paint: 0x23415e, porosity: 0.2, wetRough: 0.12 },
   metalYellow: { tex: 'metal', paint: 0xb88a1c, porosity: 0.2, wetRough: 0.12 },
   metalShelf: { color: 0xc4bfae, roughness: 0.55, metalness: 0.15, grime: 0.12 },
+  shelfWood: { tex: 'wood', color: 0x9c7a58, roughness: 0.62, grime: 0.15 },
   frame: { color: 0x1d1f20, roughness: 0.5, metalness: 0.6 },
   aluminum: { color: 0x8c8e8e, roughness: 0.35, metalness: 0.9 },
   steel: { color: 0x6c6d6c, roughness: 0.5, metalness: 0.85 },
@@ -116,6 +117,8 @@ export class MaterialLib {
       wetRough: def.wetRough,
       paint: def.paint,
       paintCover: def.paintCover,
+      peel: def.peel,
+      mottle: def.mottle,
       grime: def.grime,
       streaks: ext && def.streaks,
       boxProj: !ext && this.boxes[region] ? this.boxes[region] : null,
@@ -262,13 +265,15 @@ export function makeGroundMaterial(tex) {
       vec2 sid = floor(slab);
       float slabTone = 0.82 + 0.3 * hash12(sid);
       float patchM = smoothstep(0.62, 0.66, nzL.g * 0.8 + nzM.r * 0.35) ;
-      vec3 lotCol = aC.rgb * slabTone * vec3(0.4, 0.39, 0.365);
+      // the lot apron by the highway is old broken asphalt, darker than the concrete slabs
+      patchM = max(patchM, smoothstep(16.0, 18.5, P.x + edgeN * 1.5));
+      vec3 lotCol = aC.rgb * slabTone * vec3(0.3, 0.292, 0.275);
       float lotRough = aC.a;
       vec3 lotN = nC.rgb;
       lotCol = mix(lotCol, aA.rgb * 0.9, patchM);
       lotRough = mix(lotRough, aA.a, patchM);
       lotN = mix(lotN, nA.rgb, patchM);
-      lotCol *= 1.0 - joint * 0.55;
+      lotCol *= 1.0 - joint * 0.55 * (1.0 - patchM);
       // tire/oil stains near pumps and parking
       float stain = smoothstep(0.55, 0.85, nzM.b) * smoothstep(0.3, 0.7, nzL.r);
       lotCol *= 1.0 - stain * 0.45;
@@ -299,13 +304,14 @@ export function makeGroundMaterial(tex) {
       float pud = nzL.r * 0.75 + nzM.r * 0.35 + (0.5 - hgt) * 0.5;
       pud += wLot * 0.06 + wRoad * smoothstep(1.8, 3.6, abs(cx)) * 0.12 - wGrass * 0.25;
       pud += smoothstep(0.5, -0.3, dShoulder) * 0.1;
-      float puddle = smoothstep(0.73, 0.78, pud) * exposure * uRain;
-      // under canopy: only damp patches from wind-blown rain / tires
-      float damp = mix(0.55, 1.0, exposure);
+      pud += smoothstep(16.0, 21.0, P.x) * (1.0 - wRoad) * 0.07; // ponding on the broken apron
+      // under the canopy: wind-blown rain and run-off still leave sheets of water
+      float puddle = smoothstep(0.73, 0.78, pud) * mix(0.55, 1.0, exposure) * uRain;
+      float damp = mix(0.82, 1.0, exposure);
       float wetAmt = damp * uRain;
       alb *= mix(1.0, 0.42, wetAmt * (1.0 - wGrass * 0.4));
       alb = mix(alb, alb * 0.35, puddle);
-      rgh = mix(rgh, mix(0.42, 0.16, exposure), wetAmt);
+      rgh = mix(rgh, mix(0.26, 0.22, exposure), wetAmt); // rough wet asphalt; puddles below are the mirrors
       rgh = mix(rgh, 0.015, puddle);
       tN = normalize(mix(tN, vec3(0.0, 0.0, 1.0), max(puddle, wetAmt * 0.35)));
       // ripples in puddles and faint on wet ground

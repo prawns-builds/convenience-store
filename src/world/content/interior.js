@@ -109,16 +109,17 @@ export function buildInterior(ctx) {
   const gondola = (x0, x1, zc) => {
     const L = x1 - x0, xc = (x0 + x1) / 2;
     b.region = 'int';
-    b.box('metalShelf', [xc, 0.07, zc], [L, 0.14, 0.96], { mode: 'vtx', subdiv: 3 });
-    b.box('metalShelf', [xc, 0.85, zc], [L, 1.5, 0.05], { lm: 18 });
-    b.box('metalShelf', [xc, 1.62, zc], [L + 0.02, 0.04, 0.12], { mode: 'vtx', subdiv: 3 });
+    // old wooden shelving units (the reference store reads warm and wooden through the glass)
+    b.box('shelfWood', [xc, 0.07, zc], [L, 0.14, 0.96], { mode: 'vtx', subdiv: 3 });
+    b.box('shelfWood', [xc, 0.85, zc], [L, 1.5, 0.05], { lm: 18 });
+    b.box('shelfWood', [xc, 1.62, zc], [L + 0.02, 0.04, 0.12], { mode: 'vtx', subdiv: 3 });
     // end caps
-    for (const e of [-1, 1]) b.box('metalShelf', [xc + e * (L / 2 + 0.02), 0.78, zc], [0.04, 1.56, 0.96], { lm: 18 });
+    for (const e of [-1, 1]) b.box('shelfWood', [xc + e * (L / 2 + 0.02), 0.78, zc], [0.04, 1.56, 0.96], { lm: 18 });
     const levels = [0.16, 0.52, 0.88, 1.22];
     for (const s of [1, -1]) {
       const zf = zc + s * 0.47;
       for (const y of levels) {
-        b.box('metalShelf', [xc, y, zc + s * 0.25], [L, 0.025, 0.45], { mode: 'vtx', subdiv: 3 });
+        b.box('shelfWood', [xc, y, zc + s * 0.25], [L, 0.025, 0.45], { mode: 'vtx', subdiv: 3 });
         // price channel strip + tags on its face
         b.box('plasticWhite', [xc, y - 0.01, zf + s * 0.005], [L, 0.04, 0.012], { mode: 'vtx', subdiv: 2 });
         b.quad('priceTags', [xc, y - 0.01, zf + s * 0.0115], [s, 0, 0], [0, 1, 0], L / 2, 0.019, { mode: 'vtx', subdiv: 2, uvScale: [1.1, 0.038], uvOffset: [0, -(y - 0.029) / 0.038] });
@@ -161,7 +162,7 @@ export function buildInterior(ctx) {
   // inner ceiling of cooler
   b.quad('plasticWhite', [(CX0 + CX1) / 2, CH - 0.01, (CZ0 + CZ1) / 2], [1, 0, 0], [0, 0, 1], (CX1 - CX0) / 2, (CZ1 - CZ0) / 2, { lm: 10 });
   // lit header sign
-  const hdr = mats.registerEmissive('emCoolerHeader', emissiveMaterial(0xffffff, 1.6, { map: signTexture('coolerHeader') }));
+  const hdr = mats.registerEmissive('emCoolerHeader', emissiveMaterial(0xffffff, 0.75, { map: signTexture('coolerHeader') }));
   b.quad('emCoolerHeader', [CX1 + 0.021, CH + 0.18, (CZ0 + CZ1) / 2], [0, 0, -1], [0, 1, 0], (CZ1 - CZ0) / 2 - 0.1, 0.15, { mode: 'none', uvFit: true });
   const shelfY = [0.42, 0.78, 1.14, 1.5, 1.86];
   const deadSection = [8, 9];
@@ -182,7 +183,7 @@ export function buildInterior(ctx) {
     const dead = deadSection.includes(i);
     b.box(dead ? 'plasticWhite' : 'emCooler', [CX1 - 0.02, CH / 2, z0 + 0.03], [0.012, CH - 0.5, 0.02], { mode: dead ? 'vtx' : 'none', subdiv: 2 });
     if (i % 2 === 0 && !dead) {
-      ctx.light({ kind: 'tube', a: [CX1 - 0.06, 0.35, z1], b: [CX1 - 0.06, CH - 0.15, z1], color: 0xe2ecff, intensity: 1.5, lambert: 0, range: 9, soft: 0.25, glow: { power: 0.35, exterior: false, down: 0, color: 0xe2ecff } });
+      ctx.light({ kind: 'tube', a: [CX1 - 0.06, 0.35, z1], b: [CX1 - 0.06, CH - 0.15, z1], color: 0xffeedd, intensity: 1.5, lambert: 0, range: 9, soft: 0.25, glow: { power: 0.35, exterior: false, down: 0, color: 0xe2ecff } });
     }
   }
   b.box('frame', [CX1 + 0.02, CH / 2, CZ1], [0.05, CH, 0.05], { mode: 'vtx', subdiv: 3 });
@@ -345,8 +346,40 @@ export function buildInterior(ctx) {
   b.cylinder('plasticGrey', [-0.75, 0, 0.75], 0.24, 0.75, { segments: 14, subdiv: 3 });
   b.circleCollider([-0.75, 0, 0.75], 0.28, 0, 0.8);
 
+  // ================================================================== WINDOW COUNTER (behind the glass)
+  // a long wooden ledge counter right behind the storefront glass with a few things on it, and
+  // an orange-shaded pendant over it -- what the reference shows through the windows
+  {
+    const x0 = -1.0, x1 = -0.36, z0 = -4.2, z1 = 0.3, hc = 0.94;
+    const xc = (x0 + x1) / 2, zc = (z0 + z1) / 2;
+    b.region = 'int';
+    b.box('woodDark', [xc, hc / 2, zc], [x1 - x0 - 0.06, hc - 0.05, z1 - z0], { lm: 16, skip: ['ny'] });
+    b.box('laminate', [xc, hc - 0.02, zc], [x1 - x0 + 0.04, 0.045, z1 - z0 + 0.06], { lm: 18 });
+    b.boxCollider([xc, 0.5, zc], [x1 - x0, 1.0, z1 - z0]);
+    // old cash register
+    b.box('plasticBlack', [xc, hc + 0.1, -2.9], [0.36, 0.16, 0.4], { mode: 'vtx', subdiv: 3 });
+    b.pushEuler(xc + 0.02, hc + 0.22, -2.9, 0, 0, -0.35);
+    b.box('metalCream', [0, 0, 0], [0.26, 0.12, 0.36], { mode: 'vtx', subdiv: 3 });
+    b.pop();
+    b.box('plasticBlack', [xc - 0.08, hc + 0.36, -2.9], [0.05, 0.12, 0.22], { mode: 'vtx', subdiv: 2 });
+    // jars, napkin box, paper stack, a mug
+    for (let i = 0; i < 4; i++) {
+      b.cylinder('glass', [xc + (r() - 0.5) * 0.18, hc, -1.6 + i * 0.16], 0.055, 0.17 + r() * 0.06, { segments: 12, mode: 'none' });
+      b.cylinder('cardboard', [xc + (r() - 0.5) * 0.18, hc + 0.002, -1.6 + i * 0.16], 0.05, 0.11, { segments: 10, subdiv: 1 });
+    }
+    b.box('plasticWhite', [xc, hc + 0.05, -0.6], [0.22, 0.1, 0.14], { mode: 'vtx', subdiv: 2 });
+    b.box('cardboard', [xc, hc + 0.04, -0.05], [0.3, 0.08, 0.4], { mode: 'vtx', subdiv: 2 });
+    b.cylinder('porcelain', [xc - 0.1, hc, -3.6], 0.045, 0.1, { segments: 12, subdiv: 1 });
+    // pendant over the ledge
+    const py = 2.35, pz = -2.0;
+    b.cylinder('plasticBlack', [xc, py + 0.18, pz], 0.006, SITE.store.ceilY - py - 0.18, { segments: 4, subdiv: 1 });
+    b.cylinder('metalYellow', [xc, py, pz], 0.27, 0.2, { segments: 20, radiusTop: 0.07, caps: [false, true], subdiv: 2 });
+    b.cylinder('emPendant', [xc, py + 0.03, pz], 0.08, 0.005, { segments: 16, mode: 'none', caps: [true, false] });
+    ctx.light({ kind: 'point', group: GROUP.STORE, pos: [xc, py - 0.05, pz], radius: 0.08, color: 0xffa860, intensity: 4.5, axis: [0, -1, 0], lambert: 0.5, cone: [-0.05, 0.35], range: 10, soft: 0.2, glow: { power: 0.7, exterior: false, down: 0.9, color: 0xffb070 } });
+  }
+
   // window posters (inside, facing out) + paper backs
-  const posters = [[-5.2, 1.55, 0], [-3.0, 1.45, 3], [0.6, 1.55, -1], [4.4, 1.5, 2], [5.6, 1.55, 4]];
+  const posters = [[0.6, 1.55, -1], [5.6, 1.5, 4]];
   posters.forEach(([z, y, v], i) => {
     const key = 'poster' + i;
     const tex = v < 0 ? signTexture('missing') : signTexture('poster', { v });
@@ -354,6 +387,22 @@ export function buildInterior(ctx) {
     b.quad(key, [-0.18, y, z], [0, 0, -1], [0, 1, 0], 0.3, 0.45, { mode: 'vtx', subdiv: 2, uvFit: true, region: 'ext' });
     b.quad('plasticWhite', [-0.181, y, z], [0, 0, 1], [0, 1, 0], 0.3, 0.45, { mode: 'vtx', subdiv: 2, region: 'int' });
   });
+
+  // hanging CLOSED sign behind the entrance glass (on the transom, so it stays put)
+  if (!mats.custom.closedSign) {
+    const c = document.createElement('canvas'); c.width = 256; c.height = 128;
+    const x = c.getContext('2d');
+    x.fillStyle = '#1f3a30'; x.fillRect(0, 0, 256, 128);
+    x.strokeStyle = '#c9c1a6'; x.lineWidth = 6; x.strokeRect(8, 8, 240, 112);
+    x.fillStyle = '#e4dcc0'; x.font = 'bold 62px Georgia, serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillText('CLOSED', 128, 68);
+    const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace;
+    mats.define('closedSign', { map: t, roughness: 0.55 });
+  }
+  b.region = 'int';
+  b.quad('closedSign', [-0.3, 1.72, 2.62], [0, 0, -1], [0, 1, 0], 0.22, 0.11, { mode: 'vtx', subdiv: 2, uvFit: true });
+  b.quad('closedSign', [-0.302, 1.72, 2.62], [0, 0, 1], [0, 1, 0], 0.22, 0.11, { mode: 'vtx', subdiv: 2, uvFit: true, uvFlipU: true });
+  for (const dz of [-0.16, 0.16]) b.cylinder('plasticBlack', [-0.3, 1.83, 2.62 + dz], 0.003, 0.5, { segments: 4, subdiv: 1 });
 
   // ================================================================== BACK AREA
   b.region = 'back';

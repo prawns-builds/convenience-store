@@ -4,7 +4,7 @@ import { signTexture } from '../../gfx/CanvasTextures.js';
 import { emissiveMaterial } from '../../gfx/Materials.js';
 import { LAYER_NO_REFLECT } from '../../render/Pipeline.js';
 
-// Highway: street lights (cobra heads) receding into fog, power poles + sagging wires,
+// Highway: shepherd's-crook street lights receding into fog,
 // fence posts, trees (procedural, instanced), grass tufts, road signs.
 
 function rng(seed) { let s = seed >>> 0; return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
@@ -63,10 +63,11 @@ export function buildRoadside(ctx) {
   const r = rng(99);
 
   // ------------------------------------------------------------ street lights (cobra-head)
-  const poleGeo = new THREE.CylinderGeometry(0.09, 0.13, SITE.streetH, 8, 4).translate(0, SITE.streetH / 2, 0);
-  const armCurve = new THREE.QuadraticBezierCurve3(new THREE.Vector3(0, SITE.streetH - 0.5, 0), new THREE.Vector3(0.3, SITE.streetH + 0.25, 0), new THREE.Vector3(2.15, SITE.streetH + 0.12, 0));
-  const armGeo = new THREE.TubeGeometry(armCurve, 10, 0.05, 6, false);
-  const headGeo = new THREE.BoxGeometry(0.75, 0.16, 0.34).translate(2.35, SITE.streetH + 0.05, 0);
+  // slim tapered pole curving over in a shepherd's-crook arc to a small lamp head
+  const poleGeo = new THREE.CylinderGeometry(0.06, 0.1, SITE.streetH - 0.3, 8, 4).translate(0, (SITE.streetH - 0.3) / 2, 0);
+  const armCurve = new THREE.CubicBezierCurve3(new THREE.Vector3(0, SITE.streetH - 0.32, 0), new THREE.Vector3(0, SITE.streetH + 0.45, 0), new THREE.Vector3(0.85, SITE.streetH + 0.62, 0), new THREE.Vector3(2.05, SITE.streetH + 0.16, 0));
+  const armGeo = new THREE.TubeGeometry(armCurve, 16, 0.045, 6, false);
+  const headGeo = new THREE.CylinderGeometry(0.11, 0.17, 0.62, 10, 1).rotateZ(Math.PI / 2 - 0.22).translate(2.3, SITE.streetH + 0.07, 0);
   const lensGeo = new THREE.BoxGeometry(0.6, 0.02, 0.24).translate(2.35, SITE.streetH - 0.04, 0);
   const merge = (gs) => {
     let n = 0; for (const g of gs) n += g.attributes.position.count;
@@ -88,48 +89,11 @@ export function buildRoadside(ctx) {
     if (Math.abs(z - 8) < 1 || Math.abs(z + 24) < 1) {
       ctx.light({ kind: 'point', pos: [SITE.streetHeadX + 0.1, SITE.streetH - 0.12, z], radius: 0.18, color: 0xffcf9e, intensity: 110, axis: [0, -1, 0], lambert: 0.6, cone: [0.25, 0.55], range: 34, soft: 0.5 });
     }
-    ctx.glows.push({ pos: new THREE.Vector3(SITE.streetHeadX + 0.1, SITE.streetH - 0.25, z), color: new THREE.Color(0xffdcb8), power: 6.0, exterior: true, down: 0.85, group: -1 });
+    ctx.glows.push({ pos: new THREE.Vector3(SITE.streetHeadX + 0.1, SITE.streetH - 0.25, z), color: new THREE.Color(0xffdcb8), power: 16.0, exterior: true, down: 0.75, group: -1 });
     b.circleCollider([SITE.streetPoleX, 0, z], 0.2, 0, 2);
   }
 
-  // ------------------------------------------------------------ power poles + wires along the far side of the road
-  const ppGeo = merge([
-    new THREE.CylinderGeometry(0.11, 0.16, 9.5, 7, 3).translate(0, 4.75, 0),
-    new THREE.BoxGeometry(0.12, 0.12, 2.2).translate(0, 8.9, 0),
-    new THREE.BoxGeometry(0.1, 0.1, 1.4).translate(0, 8.2, 0),
-  ]);
-  const pps = ctx.instances('powerPoles', ppGeo, 'bark', { mode: 'inst' });
-  const spacing = 45, px = 35.5;
-  const wirePts = [];
-  for (let k = -8; k <= 8; k++) {
-    const z = 4 + k * spacing;
-    pps.add(new THREE.Matrix4().makeTranslation(px, 0, z), new THREE.Vector3(px - 0.2, 4, z), new THREE.Vector3(-1, 0, 0));
-    wirePts.push(z);
-  }
-  // wires: sagging catenaries between poles (3 conductors), unlit dark
-  const wireMat = new THREE.MeshBasicMaterial({ color: 0x060606 });
-  const wireGeos = [];
-  for (let i = 0; i < wirePts.length - 1; i++) {
-    for (const [ox, oy] of [[-1.0, 8.95], [0, 8.95], [1.0, 8.95], [-0.6, 8.25], [0.6, 8.25]]) {
-      const pts = [];
-      for (let t = 0; t <= 12; t++) {
-        const f = t / 12;
-        pts.push(new THREE.Vector3(px, oy - 4 * 1.1 * f * (1 - f), wirePts[i] + (wirePts[i + 1] - wirePts[i]) * f + ox * 0.02));
-      }
-      wireGeos.push(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 12, 0.012, 3, false));
-    }
-  }
-  const wires = new THREE.Mesh(merge(wireGeos), wireMat);
-  wires.name = 'wires';
-  ctx.extra.push(wires);
-
-  // service drop: wire from the nearest pole to the store roof
-  {
-    const a = new THREE.Vector3(px, 8.3, 4), c = new THREE.Vector3(0.05, 4.2, 9.0);
-    const mid = a.clone().lerp(c, 0.5); mid.y -= 1.3;
-    const g = new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(a, mid, c), 24, 0.014, 3, false);
-    ctx.extra.push(new THREE.Mesh(g, wireMat));
-  }
+  // (no power lines: the reference shows only fence posts beyond the road)
 
   // ------------------------------------------------------------ fence posts + wire along the field beyond the road
   const postGeo = new THREE.BoxGeometry(0.1, 1.2, 0.1).translate(0, 0.6, 0);

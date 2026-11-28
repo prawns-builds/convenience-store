@@ -210,12 +210,14 @@ const DESIGNS = {
     weather(x, w, h, { dirt: 0.3, rust: 0.15, fade: 0.15, seed: 31, scratches: 8 });
   },
   canopyBrand(c, x) {
+    // dark weathered concrete fascia with a thin faded pinstripe and small, dim lettering
     const w = c.width, h = c.height;
-    x.fillStyle = '#26292a'; x.fillRect(0, 0, w, h);
-    x.fillStyle = '#9b1c17'; x.fillRect(0, h * 0.78, w, h * 0.12);
-    x.fillStyle = '#d8d2c0'; x.textAlign = 'center'; x.textBaseline = 'middle';
-    fitText(x, 'VESPER', w * 0.3, h * 0.55, FONT_BLOCK); x.fillText('VESPER', w * 0.5, h * 0.4);
-    weather(x, w, h, { dirt: 0.5, rust: 0.4, fade: 0.2, seed: 33, scratches: 30 });
+    x.fillStyle = '#1f2120'; x.fillRect(0, 0, w, h);
+    x.fillStyle = 'rgba(120,118,108,0.35)'; x.fillRect(0, h * 0.86, w, h * 0.04);
+    x.fillStyle = 'rgba(150,40,30,0.45)'; x.fillRect(0, h * 0.9, w, h * 0.025);
+    x.fillStyle = 'rgba(190,184,168,0.42)'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    fitText(x, 'VESPER', w * 0.1, h * 0.3, FONT_BLOCK); x.fillText('VESPER', w * 0.18, h * 0.45);
+    weather(x, w, h, { dirt: 0.75, rust: 0.25, fade: 0.35, seed: 33, scratches: 40 });
   },
   vanDecal(c, x) {
     const w = c.width, h = c.height;
@@ -307,9 +309,10 @@ const DESIGNS = {
   },
   coolerHeader(c, x) {
     const w = c.width, h = c.height;
-    const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#1b2f5a'); g.addColorStop(1, '#10203f');
+    // old backlit header: tobacco-brown panel, cream lettering, nicotine-yellowed
+    const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#3a2a1c'); g.addColorStop(1, '#24180f');
     x.fillStyle = g; x.fillRect(0, 0, w, h);
-    x.fillStyle = '#f4f2ea'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.fillStyle = '#e8dcc0'; x.textAlign = 'center'; x.textBaseline = 'middle';
     const words = ['ICE COLD', 'BEER', 'SODA', 'ENERGY', 'WATER', 'DAIRY'];
     words.forEach((t, i) => { fitText(x, t, w / words.length * 0.8, h * 0.6, FONT_BLOCK); x.fillText(t, (w / words.length) * (i + 0.5), h * 0.52); });
     x.fillStyle = 'rgba(0,0,0,0.25)'; x.fillRect(w * 0.66, 0, w * 0.17, h);

@@ -122,6 +122,16 @@ export function buildStore(ctx) {
   wallX(b, { x0: S.x0, x1: 0, z0: S.z1 - T, z1: S.z1, y1: H, extSide: 'pz', intRegion: 'back', intMat: 'plasterBack', openings: [{ x0: -4.2, x1: -3.2, y0: 1.9, y1: 2.5 }] });
   b.quad('glass', [-3.7, 2.2, S.z1 - T / 2], [1, 0, 0], [0, 1, 0], 0.5, 0.3, { mode: 'none', region: 'back' });
 
+  // projecting roof eave / cornice band (the strong dark line along the top of the walls in the
+  // reference). The front's storefront section sits under the canopy slab, so it's skipped there.
+  {
+    const ch = 0.34, co = 0.32, y = H - ch / 2 - 0.02;
+    const zf0 = SITE.canopy.z1 + 0.16; // clear of the canopy fascia
+    b.box('concreteDark', [co / 2, y, (zf0 + S.z1 + co) / 2], [co, ch, S.z1 + co - zf0], { lm: 8 });
+    b.box('concreteDark', [S.x0 - co / 2, y, (S.z0 + S.z1) / 2], [co, ch, S.z1 - S.z0 + 2 * co], { lm: 8 });
+    b.box('concreteDark', [(S.x0 + co) / 2, y, S.z1 + co / 2], [-S.x0 + co, ch, co], { lm: 8 });
+    b.box('concreteDark', [S.x0 / 2, y, S.z0 - co / 2], [-S.x0, ch, co], { lm: 8 });
+  }
   // parapet cap (metal flashing) on top of walls
   const capH = 0.06;
   const cap = (x0, x1, z0, z1) => b.box('metalDark', [(x0 + x1) / 2, H + capH / 2, (z0 + z1) / 2], [x1 - x0 + 0.06, capH, z1 - z0 + 0.06], { mode: 'vtx', subdiv: 1, skip: ['ny'] });

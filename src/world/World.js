@@ -300,7 +300,7 @@ export class World {
     reg('emBulbDim', 0xffa050, 18);
     reg('emPendant', 0xffc58a, 30, GROUP.STORE);
     reg('emStreet', 0xffdcb4, 95);
-    reg('emCooler', 0xeaf2ff, 9);
+    reg('emCooler', 0xfff0dc, 8); // old warm-white cooler tubes
     reg('emSignWhite', 0xfff4e0, 6);
     reg('emRed', 0xff2a1a, 14);
     reg('emGreen', 0x40ff80, 6);

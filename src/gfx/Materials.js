@@ -20,9 +20,9 @@ export const G = {
   uReflPass: { value: 0 },
   uReflCamPos: { value: new THREE.Vector3() },
   // reflection-pass fog (set every frame from Pipeline.params)
-  uFogColor: { value: new THREE.Vector3(0.0074, 0.0078, 0.0080) },
+  uFogColor: { value: new THREE.Vector3(0.0175, 0.0163, 0.0150) },
   uFogDensity: { value: 0.016 },
-  uFogStart: { value: 16 },
+  uFogStart: { value: 26 },
   uStoreMin: { value: new THREE.Vector2(-10.3, -7.3) },
   uStoreMax: { value: new THREE.Vector2(0.3, 15.3) },
   // planar reflection
@@ -31,7 +31,7 @@ export const G = {
   uNoiseTex: { value: null },
   // street lights (analytic, ground only)
   uStreetZ0: { value: 8 }, uStreetSpacing: { value: 32 }, uStreetX: { value: 25.2 }, uStreetH: { value: 8.6 },
-  uStreetColor: { value: new THREE.Vector3(1.0, 0.62, 0.32) }, uStreetI: { value: 110 },
+  uStreetColor: { value: new THREE.Vector3(1.0, 0.62, 0.32) }, uStreetI: { value: 85 },
   uStreetSkipA: { value: 0 }, uStreetSkipB: { value: -1 },
   uRain: { value: 1 },
   uLightning: { value: 0 },
@@ -77,6 +77,8 @@ uniform float uWetRough;
 uniform vec3 uPaintColor;
 uniform float uPaintOn;
 uniform float uPaintCover;
+uniform float uPeel;
+uniform float uMottle;
 uniform sampler2D uNoiseTex;
 uniform float uGrime;
 uniform float uStreakOn;
@@ -180,6 +182,26 @@ diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * uPaintColor, texExtr
 // paint cover: repaint chipped / rusty patches (the texture's base there is rust, not primer)
 diffuseColor.rgb = mix(diffuseColor.rgb, uPaintColor * 0.8, (1.0 - texExtra) * uPaintCover * uPaintOn);
 vec4 nzA = texture2D(uNoiseTex, vWorldX.xz * 0.045 + vWorldX.y * 0.021);
+// heavy paint loss (pillars): large world-space flakes reveal grey concrete
+if (uPeel > 0.0) {
+  vec2 pu = vec2(vWorldX.x + vWorldX.z, vWorldX.y);
+  // big flakes (low-frequency channel) with ragged edges (fine channel)
+  float pn = texture2D(uNoiseTex, pu * vec2(0.9, 0.5)).r * 0.75 + texture2D(uNoiseTex, pu * 0.7 + 0.37).g * 0.25;
+  float peeled = smoothstep(1.0 - uPeel, 1.0 - uPeel + 0.02, pn);
+  float rim = smoothstep(1.0 - uPeel - 0.05, 1.0 - uPeel, pn) * (1.0 - peeled);   // grimy flake edges
+  vec3 conc = vec3(0.13, 0.13, 0.12) * (0.7 + 0.6 * texture2D(uNoiseTex, pu * 5.3).r);
+  diffuseColor.rgb *= 1.0 - 0.45 * rim;
+  diffuseColor.rgb = mix(diffuseColor.rgb, conc, peeled);
+  texRough = mix(texRough, 1.0, peeled);
+}
+// water-damaged concrete soffits: large dark damp patches (canopy underside)
+if (uMottle > 0.0) {
+  float m = texture2D(uNoiseTex, vWorldX.xz * 0.085).r * 0.6 + texture2D(uNoiseTex, vWorldX.xz * 0.29 + 0.5).g * 0.4;
+  float dark = smoothstep(0.42, 0.64, m);
+  float fine = texture2D(uNoiseTex, vWorldX.xz * 1.3 + 0.21).b;
+  diffuseColor.rgb *= mix(1.0, 0.4 + 0.2 * fine, dark * uMottle);
+  diffuseColor.rgb *= mix(vec3(1.0), vec3(0.9, 0.96, 0.88), dark * uMottle);
+}
 if (uGrime > 0.0) {
   float g = nzA.r * 0.7 + nzA.g * 0.3;
   diffuseColor.rgb *= 1.0 - uGrime * smoothstep(0.35, 0.8, g);
@@ -289,6 +311,8 @@ export function patchMaterial(mat, cfg = {}) {
   U.uPaintColor = { value: new THREE.Color(cfg.paint ?? 0xffffff) };
   U.uPaintOn = { value: cfg.paint !== undefined && cfg.paint !== null ? 1 : 0 };
   U.uPaintCover = { value: cfg.paintCover ?? 0 }; // >0 hides chipped/rusty patches
+  U.uPeel = { value: cfg.peel ?? 0 };      // extra paint loss (0..~0.5)
+  U.uMottle = { value: cfg.mottle ?? 0 };  // damp patches on horizontal soffits
   U.uNoiseTex = G.uNoiseTex;
   U.uGrime = { value: cfg.grime ?? 0 };
   U.uStreakOn = { value: cfg.streaks ? 1 : 0 };
