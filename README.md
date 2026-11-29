@@ -43,7 +43,7 @@ The quality setting is on the title screen (AUTO / LOW / MEDIUM / HIGH / ULTRA /
 - Signage, posters and product labels are drawn at **2× resolution**, with 16× anisotropic filtering.
 - The lightmap is denser (4096×2048 atlas at 1.8× the texel density of HIGH), with 48 bake samples and 96 sky directions. The flashlight shadow map is 4096 and reflections are full resolution.
 - **Screen-space ambient occlusion** adds contact shadows in creases, under shelves and along wall seams. ULTRA has it too.
-- The lens is cleaner, with less chromatic aberration, grain and barrel distortion.
+- The lens is cleaner, with less chromatic aberration and grain. Framing, bloom spread and the wet-asphalt reflection streaks match HIGH: the sharp mirror reflection renders at full resolution, while the blurred streak levels are built at HIGH's size through a downsample chain.
 
 Expect about 3 GB of VRAM and a longer load while the textures generate and the lightmap bakes.
 

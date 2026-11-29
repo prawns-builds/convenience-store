@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { FSPass, fsMaterial, makeRT } from './FSPass.js';
 import * as SH from './shaders.js';
 import { G } from '../gfx/Materials.js';
+import { PRESETS, renderPixelRatio } from '../config.js';
 
 export const LAYER_NO_REFLECT = 1; // not in planar reflection (ground, floors, rain)
 export const LAYER_PLAYER = 2;     // main view only (player's phone/hand)
@@ -136,10 +137,22 @@ export class Pipeline {
     const comp = makeRT(w, h, { type: THREE.HalfFloatType });
     const rw = Math.max(8, Math.round(w * q.reflScale)), rh = Math.max(8, Math.round(h * q.reflScale));
     const refl0 = makeRT(rw, rh, { type: THREE.HalfFloatType, depth: true });
-    const refl1 = makeRT(rw >> 1, rh >> 1, { type: THREE.HalfFloatType });
-    const refl1b = makeRT(rw >> 1, rh >> 1, { type: THREE.HalfFloatType });
-    const refl2 = makeRT(rw >> 2, rh >> 2, { type: THREE.HalfFloatType });
-    const refl2b = makeRT(rw >> 2, rh >> 2, { type: THREE.HalfFloatType });
+    // The blurred levels (wet-asphalt streaks) are blurred in texels, so their look depends on
+    // their size. Supersampled presets keep the sharp mirror (refl0) at full resolution but build
+    // the blurred levels at the size HIGH would use for this window, reached through a chain of
+    // proper 2x downsamples.
+    let sw = rw, sh = rh;
+    if (q.reflBlurAsHigh) {
+      const hq = { name: 'high', ...PRESETS.high };
+      const hr = renderPixelRatio(hq, cssW, cssH) * hq.scale * hq.reflScale;
+      sw = Math.max(8, Math.round(cssW * hr)); sh = Math.max(8, Math.round(cssH * hr));
+    }
+    const reflPre = [];
+    for (let pw = rw >> 1, ph = rh >> 1; ph >= (sh >> 1) * 2 && pw >= 8; pw >>= 1, ph >>= 1) reflPre.push(makeRT(pw, ph, { type: THREE.HalfFloatType }));
+    const refl1 = makeRT(sw >> 1, sh >> 1, { type: THREE.HalfFloatType });
+    const refl1b = makeRT(sw >> 1, sh >> 1, { type: THREE.HalfFloatType });
+    const refl2 = makeRT(sw >> 2, sh >> 2, { type: THREE.HalfFloatType });
+    const refl2b = makeRT(sw >> 2, sh >> 2, { type: THREE.HalfFloatType });
     const vw = Math.max(8, Math.round(w * q.volScale)), vh = Math.max(8, Math.round(h * q.volScale));
     const vol = makeRT(vw, vh, { type: THREE.HalfFloatType });
     const bloom = [];
@@ -149,7 +162,7 @@ export class Pipeline {
       bloom.push(makeRT(bw, bh, { type: THREE.HalfFloatType }));
     }
     const ao = this.aoStrength > 0 ? makeRT(Math.max(8, w >> 1), Math.max(8, h >> 1), { type: THREE.HalfFloatType }) : null;
-    this.rts = { main, comp, refl0, refl1, refl1b, refl2, refl2b, vol, bloom, depthTex, ao };
+    this.rts = { main, comp, refl0, reflPre, refl1, refl1b, refl2, refl2b, vol, bloom, depthTex, ao };
     G.uRefl0.value = refl0.texture; G.uRefl1.value = refl1.texture; G.uRefl2.value = refl2.texture;
     G.uResolution.value.set(w, h);
     this.final.uniforms.uResolution.value.set(w, h);
@@ -185,9 +198,16 @@ export class Pipeline {
     R.render(scene, rc);
     G.uReflPass.value = 0;
     // blur chain
-    const { refl0, refl1, refl1b, refl2, refl2b } = this.rts;
-    this.down13.uniforms.tSrc.value = refl0.texture;
-    this.down13.uniforms.uTexel.value.set(1 / refl0.width, 1 / refl0.height);
+    const { refl0, reflPre, refl1, refl1b, refl2, refl2b } = this.rts;
+    let src = refl0;
+    for (const rt of reflPre) {
+      this.down13.uniforms.tSrc.value = src.texture;
+      this.down13.uniforms.uTexel.value.set(1 / src.width, 1 / src.height);
+      this.down13.render(R, rt);
+      src = rt;
+    }
+    this.down13.uniforms.tSrc.value = src.texture;
+    this.down13.uniforms.uTexel.value.set(1 / src.width, 1 / src.height);
     this.down13.render(R, refl1b);
     this.blurDir.uniforms.tSrc.value = refl1b.texture;
     this.blurDir.uniforms.uDir.value.set(0, 2.6 / refl1b.height);

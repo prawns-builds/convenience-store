@@ -9,12 +9,12 @@ export const PRESETS = {
   // 4K+ UHD: the frame is always rendered at 3840x2160 or more (supersampled and area-filtered
   // down on smaller displays, native up to 8K on larger ones), 4096^2 surface textures, 2x
   // resolution signage, 16x anisotropic filtering, a denser and longer lightmap bake, full-res
-  // reflections, ambient occlusion and a cleaner lens. Needs a fast desktop GPU (~3 GB VRAM).
+  // reflections, ambient occlusion and a cleaner lens (less chromatic aberration and grain). Needs a fast desktop GPU (~3 GB VRAM).
   uhd: {
-    ao: 1, lmDensity: 3.2, scale: 1.0, msaa: 4, reflScale: 1.0, volScale: 0.5, volSteps: 32, bloomLevels: 8, flashShadow: 4096, lmSize: 4096, groundLm: 2048,
+    ao: 1, lmDensity: 3.2, scale: 1.0, msaa: 4, reflScale: 1.0, reflBlurAsHigh: true, volScale: 0.5, volSteps: 32, bloomLevels: 7, flashShadow: 4096, lmSize: 4096, groundLm: 2048,
     bakeSamples: 48, skyDirs: 96, cubeSize: 512, skyMapSize: 2048, texSize: 4096, texDetail: 2048, envSize: 256, motionBlur: false,
     maxDpr: 4, maxPixels: 3.4e7, minPixels: 3840 * 2160, minScale: 1.0, outDpr: 4, preRounds: 1, bakeBudget: 10, aniso: 16, canvasScale: 2,
-    post: { ca: 0.005, grain: 0.006, sharpen: 0.3, distortion: 0.14 },
+    post: { ca: 0.005, grain: 0.006, sharpen: 0.3 },
   },
 };
 // Output (canvas back-buffer) pixel ratio cap per preset: the canvas matches the display's

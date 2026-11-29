@@ -15,14 +15,14 @@ export class Sparks {
     this.geo.setAttribute('position', this.posAttr);
     this.geo.setAttribute('aLife', this.lifeAttr);
     this.mat = new THREE.ShaderMaterial({
-      uniforms: { uScale: { value: 400 } },
+      uniforms: { uScale: { value: 400 }, uPx: { value: 1 } },
       vertexShader: /* glsl */ `
-        attribute float aLife; uniform float uScale; varying float vL;
+        attribute float aLife; uniform float uScale; uniform float uPx; varying float vL;
         void main() {
           vL = aLife;
           vec4 mv = modelViewMatrix * vec4(position, 1.0);
           gl_Position = aLife > 0.0 ? projectionMatrix * mv : vec4(0.0, 0.0, 2.0, 1.0);
-          gl_PointSize = clamp(uScale * 0.018 * (0.5 + aLife) / max(-mv.z, 0.1), 1.5, 12.0);
+          gl_PointSize = clamp(uScale * 0.018 * (0.5 + aLife) / max(-mv.z, 0.1), 1.5 * uPx, 12.0 * uPx);
         }`,
       fragmentShader: /* glsl */ `
         varying float vL;
@@ -61,6 +61,8 @@ export class Sparks {
   update(dt, camera, viewportH) {
     if (!this.alive) return;
     this.mat.uniforms.uScale.value = viewportH / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
+    // the pixel clamp follows the render height above 1080p, so sparks keep their size at 4K+
+    this.mat.uniforms.uPx.value = Math.max(1, viewportH / 1080);
     let alive = 0;
     for (let i = 0; i < this.n; i++) {
       if (this.life[i] <= 0) continue;
