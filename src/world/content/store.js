@@ -182,7 +182,7 @@ export function buildStore(ctx) {
     const wy = SITE.windowTop - SITE.kneeH;
     for (let i = 0; i < n; i++) {
       const za = z0 + ((z1 - z0) * i) / n, zb = z0 + ((z1 - z0) * (i + 1)) / n;
-      ctx.light({ kind: 'rect', group: GROUP.STORE, pos: [0.06, SITE.kneeH + wy / 2, (za + zb) / 2], u: [0, 0, 1], v: [0, 1, 0], size: [zb - za - 0.12, wy - 0.1], color: 0xffc48a, intensity: 3.0 * (zb - za), axis: [1, 0, 0], lambert: 1.0, cone: [-0.05, 0.2], range: 11, soft: 0.6 });
+      ctx.light({ kind: 'rect', group: GROUP.STORE, pos: [0.06, SITE.kneeH + wy / 2, (za + zb) / 2], u: [0, 0, 1], v: [0, 1, 0], size: [zb - za - 0.12, wy - 0.1], color: 0xffc48a, intensity: 5.0 * (zb - za), axis: [1, 0, 0], lambert: 1.0, cone: [-0.05, 0.2], range: 11, soft: 0.6 });
     }
   }
   // door frame + transom
@@ -204,6 +204,23 @@ export function buildStore(ctx) {
   // rolled shutter housing above storefront
   b.box('headerWood', [0.18, 2.98, (SITE.windows[0][0] + SITE.windows[1][1]) / 2], [0.36, 0.42, SITE.windows[1][1] - SITE.windows[0][0] + 0.2], { lm: 12 });
   b.box('metalDark', [0.05, 3.32, (S.z0 + S.z1) / 2], [0.1, 0.08, S.z1 - S.z0], { mode: 'vtx', subdiv: 1 });
+
+  // store porch: a low dark timber eave over the storefront walkway (under the gas canopy),
+  // on slim posts, with one bare tube. The walkway is lit mostly by the shop windows.
+  {
+    const px1 = 2.3, py = 3.3, pz0 = S.z0 - 0.1, pz1 = SITE.canopy.z1 - 0.12;
+    b.box('headerWood', [px1 / 2, py + 0.06, (pz0 + pz1) / 2], [px1, 0.12, pz1 - pz0], { lm: 6 });
+    b.box('headerWood', [px1 - 0.03, py - 0.08, (pz0 + pz1) / 2], [0.06, 0.28, pz1 - pz0], { lm: 6 });
+    for (const pz of [-5.6, -1.2, 3.0]) {
+      b.box('headerWood', [px1 - 0.08, py / 2, pz], [0.12, py, 0.12], { mode: 'vtx', subdiv: 3 });
+      b.circleCollider([px1 - 0.08, 0, pz], 0.1, 0, 2);
+    }
+    b.box('metalWhite', [1.5, py - 0.03, -2.2], [0.06, 0.035, 1.3], { mode: 'vtx', subdiv: 3 });
+    b.pushEuler(1.5, py - 0.065, -2.2, Math.PI / 2, 0, 0);
+    b.cylinder('emTube', [0, -0.6, 0], 0.014, 1.2, { segments: 8, mode: 'none', caps: [true, true] });
+    b.pop();
+    ctx.light({ kind: 'tube', a: [1.5, py - 0.09, -2.75], b: [1.5, py - 0.09, -1.65], color: 0xe4eeff, intensity: 4.0, lambert: 0.4, cone: [-0.6, -0.05], range: 12, soft: 0.25, glow: { power: 0.35, exterior: true, down: 0.3, color: 0xdfe8ff } });
+  }
 
   // downspouts + conduit
   for (const [x, z] of [[0.12, S.z0 + 0.15], [0.12, S.z1 - 0.15]]) {

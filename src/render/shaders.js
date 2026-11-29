@@ -341,6 +341,7 @@ uniform float uFrame;
 uniform float uBloomStrength;
 uniform float uSharpen;
 uniform float uContrast;
+uniform float uShoulder;
 uniform float uDistortion;
 uniform float uCA;
 uniform float uVignette;
@@ -474,10 +475,16 @@ void main() {
   float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
   col = mix(vec3(l), col, uSaturation);
   // olive-teal shadows, warm highlights (the reference's sodium-and-concrete palette)
-  vec3 shadowsTint = vec3(1.0, 0.97, 0.985);   // faintly magenta shadows
-  vec3 highTint = vec3(1.07, 1.0, 0.9);        // warm highlights
+  vec3 shadowsTint = vec3(1.01, 0.955, 0.985); // faintly magenta shadows
+  vec3 highTint = vec3(1.075, 0.995, 0.9);     // warm highlights
   col *= mix(shadowsTint, highTint, smoothstep(0.05, 0.6, l));
   col = col * uGain + uLift * (1.0 - col);
+  // highlight shoulder: the reference camera rolls its brights off early (lamp-lit fog, wet
+  // reflections), mids and shadows untouched
+  {
+    float hl = dot(col, vec3(0.2126, 0.7152, 0.0722));
+    col *= 1.0 - uShoulder * smoothstep(0.03, 0.35, hl);
+  }
 
   // vignette (bodycam lens falloff, aspect aware)
   vec2 aspect = vec2(uResolution.x / uResolution.y, 1.0);

@@ -24,13 +24,13 @@ export class Pipeline {
       fogDensity: 0.016, fogHeight: 10, fogStart: 26, dustDensity: 0.0012,
       fogColor: new THREE.Color(0.0074, 0.0070, 0.0076), fogColorHigh: new THREE.Color(0.0060, 0.0057, 0.0064),
       bloomStrength: 0.045, bloomRadius: 1.0,
-      sharpen: 0.55, contrast: 1.1,
+      sharpen: 0.55, contrast: 1.1, shoulder: 0.2,
       distortion: 0.18, ca: 0.012, vignette: 0.6, grain: 0.011,
       exposureBias: 1.0, saturation: 0.86,
       lift: new THREE.Vector3(0.0026, 0.0029, 0.0028), gain: new THREE.Vector3(1.0, 1.0, 1.0),
       motionBlur: 0.0,
-      key: 0.028, minExp: 0.4, maxExp: 2.4,
-      flash: 0, glitch: 0, fade: 0, lightning: 0, glowGain: 3.8,
+      key: 0.027, minExp: 0.4, maxExp: 2.4,
+      flash: 0, glitch: 0, fade: 0, lightning: 0, glowGain: 3.2,
     };
     this.glows = [];
     this.flashlight = null;
@@ -86,7 +86,7 @@ export class Pipeline {
         ...depthU(),
         tColor: { value: null }, tBloom: { value: null }, tExposure: { value: null }, tDepth: { value: null },
         uResolution: { value: new THREE.Vector2() }, uTime: { value: 0 }, uFrame: { value: 0 },
-        uBloomStrength: { value: 0.08 }, uSharpen: { value: 0.5 }, uContrast: { value: 1.0 }, uDistortion: { value: 0.2 }, uCA: { value: 0.03 }, uVignette: { value: 0.5 },
+        uBloomStrength: { value: 0.08 }, uSharpen: { value: 0.5 }, uContrast: { value: 1.0 }, uShoulder: { value: 0 }, uDistortion: { value: 0.2 }, uCA: { value: 0.03 }, uVignette: { value: 0.5 },
         uGrain: { value: 0.04 }, uExposureBias: { value: 1 }, uSaturation: { value: 0.85 },
         uLift: { value: new THREE.Vector3() }, uGain: { value: new THREE.Vector3(1, 1, 1) },
         uMotionBlur: { value: 0 }, uPrevViewProj: { value: new THREE.Matrix4() }, uViewProj: { value: new THREE.Matrix4() },
@@ -322,7 +322,7 @@ export class Pipeline {
     F.tDepth.value = this.rts.depthTex;
     F.uTime.value = this.time; F.uFrame.value = this.frame;
     F.uBloomStrength.value = P.bloomStrength; F.uDistortion.value = P.distortion; F.uCA.value = P.ca;
-    F.uSharpen.value = P.sharpen; F.uContrast.value = P.contrast;
+    F.uSharpen.value = P.sharpen; F.uContrast.value = P.contrast; F.uShoulder.value = P.shoulder;
     F.uVignette.value = P.vignette; F.uGrain.value = P.grain; F.uExposureBias.value = P.exposureBias;
     F.uSaturation.value = P.saturation; F.uLift.value.copy(P.lift); F.uGain.value.copy(P.gain);
     F.uMotionBlur.value = this.q.motionBlur ? P.motionBlur : 0;
