@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { buildLightCones } from '../LightCones.js';
 import { SITE } from '../site.js';
 import { signTexture } from '../../gfx/CanvasTextures.js';
 import { emissiveMaterial } from '../../gfx/Materials.js';
@@ -83,17 +84,20 @@ export function buildRoadside(ctx) {
   const streetGeo = merge([poleGeo, armGeo, headGeo]);
   const poles = ctx.instances('streetPoles', streetGeo, 'steel', { mode: 'inst', castShadow: true });
   const lenses = ctx.instances('streetLens', lensGeo, 'emStreet', { mode: 'none', castShadow: false, material: mats.custom.emStreet.material });
+  const coneHeads = [];
   for (let k = -9; k <= 9; k++) {
     const z = SITE.streetZ0 + k * SITE.streetSpacing;
+    coneHeads.push(new THREE.Vector3(SITE.streetHeadX + 0.26, SITE.streetH - 0.13, z));
     const m = new THREE.Matrix4().makeTranslation(SITE.streetPoleX, 0, z);
     poles.add(m, new THREE.Vector3(SITE.streetPoleX + 0.3, 3, z), new THREE.Vector3(1, 0, 0));
     lenses.add(m);
     if (Math.abs(z - 8) < 1 || Math.abs(z + 24) < 1) {
       ctx.light({ kind: 'point', pos: [SITE.streetHeadX + 0.1, SITE.streetH - 0.12, z], radius: 0.18, color: 0xffcf9e, intensity: 110, axis: [0, -1, 0], lambert: 0.6, cone: [0.25, 0.55], range: 34, soft: 0.5 });
     }
-    ctx.glows.push({ pos: new THREE.Vector3(SITE.streetHeadX + 0.1, SITE.streetH - 0.25, z), color: new THREE.Color(0xffdcb8), power: 16.0, exterior: true, down: 0.75, group: -1 });
+    ctx.glows.push({ pos: new THREE.Vector3(SITE.streetHeadX + 0.1, SITE.streetH - 0.25, z), color: new THREE.Color(0xffdcb8), power: 8.0, exterior: true, down: 0.85, group: -1 });
     b.circleCollider([SITE.streetPoleX, 0, z], 0.2, 0, 2);
   }
+  ctx.lightCones = buildLightCones(ctx.scene, coneHeads, { height: SITE.streetH - 0.13, radius: 5.2, intensity: 0.16 });
 
   // (no power lines: the reference shows only fence posts beyond the road)
 

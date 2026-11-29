@@ -90,7 +90,7 @@ async function start() {
     // horizontal FOV ~100deg on wide screens (bodycam), clamp vertical
     const hfov = THREE.MathUtils.degToRad(game.hfov ?? 100);
     let vfov = 2 * Math.atan(Math.tan(hfov / 2) / aspect);
-    vfov = Math.min(vfov, THREE.MathUtils.degToRad(92));
+    if (!game.noFovClamp) vfov = Math.min(vfov, THREE.MathUtils.degToRad(92));
     camera.fov = THREE.MathUtils.radToDeg(vfov);
     camera.aspect = aspect;
     camera.updateProjectionMatrix();
@@ -146,6 +146,7 @@ async function start() {
     window.__views = views.length;
     window.__view = (i, over = {}) => {
       const [x, y, z, yaw, pitch] = views[i];
+      if (over.hfov) { game.hfov = over.hfov; game.noFovClamp = true; resize(); }
       player.setPose(x, y, z, THREE.MathUtils.degToRad(yaw), THREE.MathUtils.degToRad(pitch));
       for (const [k, v] of Object.entries(over.pipeline ?? {})) pipeline.params[k] = v;
       if (over.flash !== undefined) flashlight.on = !!over.flash;

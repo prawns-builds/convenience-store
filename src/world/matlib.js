@@ -346,6 +346,12 @@ export function makeGroundMaterial(tex) {
       #endif
       {
         float k0 = floor((vWorldX.z - uStreetZ0) / uStreetSpacing + 0.5);
+        // glossy highlight of the nearby street lamps on the wet ground (GGX), which stretches
+        // into long streaks at low viewing angles; puddles get the planar mirror instead
+        vec3 Vv = normalize(cameraPosition - vWorldX);
+        float rr = max(material.roughness, 0.12);
+        float a2 = rr * rr * rr * rr;
+        float specW = (1.0 - groundPuddle) * uRain;
         for (int i = -1; i <= 1; i++) {
           float k = k0 + float(i);
           if (abs(k - uStreetSkipA) < 0.5 || abs(k - uStreetSkipB) < 0.5) continue;
@@ -355,7 +361,14 @@ export function makeGroundMaterial(tex) {
           vec3 Ld = L * inversesqrt(d2);
           float c = Ld.y;
           float prof = (0.35 + 0.65 * c) * smoothstep(0.3, 0.6, c);
-          irradiance += uStreetColor * uStreetI * prof * max(dot(groundNW, Ld), 0.0) / (d2 + 2.0);
+          float nl = max(dot(groundNW, Ld), 0.0);
+          irradiance += uStreetColor * uStreetI * prof * nl / (d2 + 2.0);
+          vec3 Hh = normalize(Ld + Vv);
+          float nh = max(dot(groundNW, Hh), 0.0);
+          float dd = nh * nh * (a2 - 1.0) + 1.0;
+          float Dg = a2 / (3.14159 * dd * dd);
+          float Fr = 0.04 + 0.96 * pow(1.0 - max(dot(Vv, Hh), 0.0), 5.0);
+          reflectedLight.directSpecular += uStreetColor * uStreetI * prof * nl * Dg * Fr * 0.25 * specW / (d2 + 2.0);
         }
       }
     `,
