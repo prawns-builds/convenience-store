@@ -97,7 +97,7 @@ export function buildRoadside(ctx) {
     if (k === 0 || k === -1) { // the two lamps beside the station are baked
       ctx.light({ kind: 'point', pos: [SITE.streetHeadX + 0.1, SITE.streetH - 0.12, z], radius: 0.18, color: 0xffcf9e, intensity: 78, axis: [0, -1, 0], lambert: 0.6, cone: [0.25, 0.55], range: 34, soft: 0.5 });
     }
-    ctx.glows.push({ pos: new THREE.Vector3(SITE.streetHeadX + 0.1, SITE.streetH - 0.25, z), color: new THREE.Color(0xf6dccf), power: 6.5, exterior: true, down: 0.85, group: -1 });
+    ctx.glows.push({ pos: new THREE.Vector3(SITE.streetHeadX + 0.1, SITE.streetH - 0.25, z), color: new THREE.Color(0xf6dccf), power: 9.0, exterior: true, down: 0.85, group: -1 });
     b.circleCollider([SITE.streetPoleX, 0, z], 0.2, 0, 2);
   }
   ctx.lightCones = buildLightCones(ctx.scene, coneHeads, { height: SITE.streetH - 0.13, radius: 4.4, intensity: 0.16, color: 0xf7dccb });
@@ -182,7 +182,11 @@ export function buildRoadside(ctx) {
     tuftAt(x, z, 0.6 + r() * 0.8);
   }
   // weeds along the store façade base and in slab joints
-  for (let i = 0; i < 60; i++) tuftAt(0.15 + r() * 0.35, -6.5 + r() * 21, 0.4 + r() * 0.4);
+  for (let i = 0; i < 60; i++) {
+    const z = SITE.store.z0 + 0.2 + r() * (SITE.store.z1 - SITE.store.z0 - 0.4);
+    if (z > SITE.door.z0 - 0.1 && z < SITE.door.z1 + 0.1) continue; // keep the doorway clear
+    tuftAt(0.15 + r() * 0.35, z, 0.4 + r() * 0.4);
+  }
   for (let i = 0; i < 10; i++) { const jx = Math.round((2 + r() * (SITE.lot.x1 - 3)) / 4.5) * 4.5; tuftAt(jx + (r() - 0.5) * 0.1, -25 + r() * 55, 0.2 + r() * 0.2); }
 
   // ------------------------------------------------------------ road signs
@@ -193,5 +197,43 @@ export function buildRoadside(ctx) {
     b.cylinder('steel', [sx, 0, sz + 0.9], 0.04, 3.1, { segments: 8, subdiv: 2 });
     b.quad('signRoad', [sx - 0.03, 2.6, sz], [0, 0, 1], [0, 1, 0], 1.2, 0.6, { mode: 'vtx', subdiv: 3, uvFit: true });
     b.box('steel', [sx, 2.6, sz], [0.03, 1.2, 2.4], { mode: 'vtx', subdiv: 2, skip: ['nx'] });
+  }
+  // ------------------------------------------------------------ a cow standing in the field across the road (reference)
+  {
+    if (!mats.custom.cowHide) {
+      const c = document.createElement('canvas'); c.width = 256; c.height = 256;
+      const x = c.getContext('2d');
+      x.fillStyle = '#d6d0c4'; x.fillRect(0, 0, 256, 256);
+      x.fillStyle = '#15120f';
+      for (let i = 0; i < 9; i++) {
+        x.beginPath();
+        const cx = r() * 256, cy = r() * 256, R = 25 + r() * 45;
+        for (let k = 0; k <= 12; k++) {
+          const a = (k / 12) * Math.PI * 2, rad = R * (0.65 + r() * 0.5);
+          const px = cx + Math.cos(a) * rad, py = cy + Math.sin(a) * rad * 0.8;
+          if (k) x.lineTo(px, py); else x.moveTo(px, py);
+        }
+        x.closePath(); x.fill();
+      }
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      mats.define('cowHide', { map: t, roughness: 0.85, porosity: 0.2, wetRough: 0.4 });
+    }
+    // standing side-on to the station, head toward the north, motionless
+    b.pushTRS(SITE.road.x1 + 2.6, 0, 1.0, Math.PI / 2 - 0.15);
+    const hide = (pos, size) => b.box('cowHide', pos, size, { mode: 'vtx', subdiv: 3, uvFit: true });
+    hide([0, 1.05, 0], [1.85, 0.72, 0.62]);
+    hide([0.72, 1.12, 0], [0.5, 0.62, 0.58]);                      // shoulders
+    for (const [lx, lz] of [[0.7, 0.2], [0.7, -0.2], [-0.72, 0.2], [-0.72, -0.2]]) hide([lx, 0.36, lz], [0.13, 0.74, 0.13]);
+    b.pushEuler(1.12, 1.18, 0, 0, 0, -0.55);
+    hide([0.22, 0, 0], [0.5, 0.3, 0.3]);                             // neck
+    b.pop();
+    hide([1.46, 0.9, 0], [0.44, 0.26, 0.24]);                        // head
+    b.box('plasticBlack', [1.7, 0.86, 0], [0.1, 0.18, 0.2], { mode: 'vtx', subdiv: 2 }); // muzzle
+    for (const s of [1, -1]) b.box('plasticBlack', [1.32, 1.02, s * 0.17], [0.06, 0.06, 0.14], { mode: 'vtx', subdiv: 2 });
+    b.pushEuler(-0.95, 1.2, 0, 0, 0, -1.25);
+    b.box('plasticBlack', [-0.35, 0, 0], [0.7, 0.04, 0.04], { mode: 'vtx', subdiv: 2 }); // tail
+    b.pop();
+    b.boxCollider([0.2, 0.8, 0], [2.4, 1.6, 0.7]);
+    b.pop();
   }
 }

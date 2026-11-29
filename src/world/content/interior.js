@@ -329,14 +329,14 @@ export function buildInterior(ctx) {
   }
 
   // ================================================================== CEILING FIXTURES (troffers)
-  mats.define('trofferLens', { color: 0xe8e8e8, roughness: 0.3, emissive: 0xffe4c2, emissiveIntensity: 9, group: GROUP.STORE });
-  mats.define('trofferLensF', { color: 0xe8e8e8, roughness: 0.3, emissive: 0xf2f6ff, emissiveIntensity: 9, group: GROUP.FLICKER_INT });
+  mats.define('trofferLens', { color: 0xe8e8e8, roughness: 0.3, emissive: 0xffe4c2, emissiveIntensity: 6.5, group: GROUP.STORE });
+  mats.define('trofferLensF', { color: 0xe8e8e8, roughness: 0.3, emissive: 0xf2f6ff, emissiveIntensity: 6.5, group: GROUP.FLICKER_INT });
   const tr = [[-3.35, 1.22], [-6.4, 1.22], [-3.35, 4.27], [-6.4, 4.27], [-6.4, 7.32]];
   tr.forEach(([tx, tz], i) => {
     const flick = i === 3;
     b.box('plasticWhite', [tx, SITE.store.ceilY - 0.01, tz], [0.64, 0.02, 1.24], { mode: 'vtx', subdiv: 3, faces: ['ny'] });
     b.quad(flick ? 'trofferLensF' : 'trofferLens', [tx, SITE.store.ceilY - 0.022, tz], [1, 0, 0], [0, 0, 1], 0.28, 0.58, { mode: 'none', region: 'int' });
-    ctx.light({ kind: 'rect', pos: [tx, SITE.store.ceilY - 0.06, tz], u: [1, 0, 0], v: [0, 0, 1], size: [0.56, 1.16], color: 0xf2f6ff, intensity: flick ? 6.0 : 5.2, group: flick ? GROUP.FLICKER_INT : GROUP.STORE, axis: [0, -1, 0], lambert: 1.0, cone: [-0.05, 0.15], range: 16, soft: 0.4 });
+    ctx.light({ kind: 'rect', pos: [tx, SITE.store.ceilY - 0.06, tz], u: [1, 0, 0], v: [0, 0, 1], size: [0.56, 1.16], color: 0xf2f6ff, intensity: flick ? 4.2 : 3.5, group: flick ? GROUP.FLICKER_INT : GROUP.STORE, axis: [0, -1, 0], lambert: 1.0, cone: [-0.05, 0.15], range: 16, soft: 0.4 });
   });
   // light bounced off the floor and shelves onto the ceiling / upper walls (the bake is
   // direct-only); on the sales-floor circuit so it goes dark with the store

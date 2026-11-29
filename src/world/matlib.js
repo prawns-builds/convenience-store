@@ -291,7 +291,7 @@ export function makeGroundMaterial(tex) {
       float paintWear = smoothstep(0.25, 0.6, nzH.g + aA.r * 2.0);
       vec3 paintCol = vec3(0.0);
       float paintM = 0.0;
-      if (yel > 0.0) { paintCol = vec3(0.55, 0.38, 0.05); paintM = yel * paintWear; }
+      if (yel > 0.0) { paintCol = vec3(0.55, 0.38, 0.05); paintM = yel * paintWear * 0.35; } // centre line worn almost away
       if (edgeL > 0.0) { paintCol = vec3(0.62, 0.62, 0.58); paintM = edgeL * paintWear; }
       roadCol = mix(roadCol, paintCol, paintM * wRoad);
       roadRough = mix(roadRough, 0.45, paintM);

@@ -278,7 +278,7 @@ void main() {
   vec3 fogCol = mix(uFogColor, uFogColorHigh, clamp(rd.y * 2.5 + 0.2, 0.0, 1.0));
   // the highway lamp corridor lights the fog to the east: a luminous band that way
   vec2 hz = rd.xz / max(length(rd.xz), 1e-4);
-  fogCol *= 1.0 + uFogEast * smoothstep(-0.25, 0.95, dot(hz, vec2(0.99, -0.12))) * smoothstep(0.6, 0.0, rd.y);
+  fogCol *= 1.0 + uFogEast * smoothstep(-0.1, 0.95, dot(hz, vec2(0.99, -0.12))) * smoothstep(0.35, 0.0, rd.y);
   fogCol *= 1.0 + uLightning * 6.0;
   col = col * T + fogCol * (1.0 - T);
 

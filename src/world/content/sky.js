@@ -29,8 +29,8 @@ export function buildSky(ctx) {
         vec3 d = normalize(vDir);
         float h = d.y;
         // dark zenith, luminous hazy horizon (fog lit by the highway lights and a distant town)
-        vec3 zen = vec3(0.0042, 0.0041, 0.0052);
-        vec3 hor = vec3(0.0180, 0.0172, 0.0186);
+        vec3 zen = vec3(0.0060, 0.0058, 0.0072);
+        vec3 hor = vec3(0.0130, 0.0124, 0.0136);
         vec3 col = mix(hor, zen, smoothstep(-0.02, 0.5, h));
         float glow = pow(max(dot(normalize(vec3(d.x, 0.0, d.z)), normalize(vec3(0.4, 0.0, 1.0))), 0.0), 6.0) * smoothstep(0.35, 0.0, h);
         col += glow * vec3(0.016, 0.009, 0.0035);
@@ -47,7 +47,7 @@ export function buildSky(ctx) {
         float n2 = texture2D(tClouds, uv + wind + lo).r * 0.6 + texture2D(tClouds, uv * 0.55 + vec2(0.5) + wind * 0.5 + lo * 0.55).b * 0.4;
         float lit = clamp(0.5 + (n - n2) * 3.5, 0.0, 1.0);
         float under = smoothstep(0.55, 0.04, h);
-        vec3 cloudDark = vec3(0.0092, 0.0088, 0.0098);
+        vec3 cloudDark = vec3(0.0125, 0.0120, 0.0133);
         vec3 cloudLit = vec3(0.040, 0.034, 0.034);   // under-lighting: faintly warm, mostly grey-violet
         vec3 cloud = mix(cloudDark, cloudLit, lit * (0.45 + 0.55 * under));
         cloud *= 0.72 + 0.56 * c2;
@@ -58,7 +58,7 @@ export function buildSky(ctx) {
         col += edge * vis * vec3(0.004, 0.0038, 0.0036) * (0.5 + under);
         // the highway lamp corridor lights the cloud deck to the east; the west stays dark
         float eastSky = smoothstep(-0.3, 0.9, dot(normalize(d.xz + vec2(1e-5)), vec2(0.99, -0.12)));
-        col *= mix(0.82, 1.45, eastSky);
+        col *= mix(0.82, 1.75, eastSky);
         // lightning
         float fl = uLightning * (0.25 + 0.75 * pow(max(dot(d, uFlashDir), 0.0), 3.0));
         col += fl * vec3(0.55, 0.6, 0.78) * (0.25 + dens * 2.0) * vis;
