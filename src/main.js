@@ -147,6 +147,8 @@ async function start() {
     window.__view = (i, over = {}) => {
       const [x, y, z, yaw, pitch] = views[i];
       if (over.hfov) { game.hfov = over.hfov; game.noFovClamp = true; resize(); }
+      if (over.phone === false) flashlight.rig.visible = false;
+      if (over.planar !== undefined) G.uPlanarOn.value = over.planar;
       player.setPose(x, y, z, THREE.MathUtils.degToRad(yaw), THREE.MathUtils.degToRad(pitch));
       for (const [k, v] of Object.entries(over.pipeline ?? {})) pipeline.params[k] = v;
       if (over.flash !== undefined) flashlight.on = !!over.flash;

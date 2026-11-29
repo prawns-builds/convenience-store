@@ -29,7 +29,7 @@ export function buildSky(ctx) {
         vec3 d = normalize(vDir);
         float h = d.y;
         // dark zenith, luminous hazy horizon (fog lit by the highway lights and a distant town)
-        vec3 zen = vec3(0.0025, 0.0025, 0.0034);
+        vec3 zen = vec3(0.0042, 0.0041, 0.0052);
         vec3 hor = vec3(0.0180, 0.0172, 0.0186);
         vec3 col = mix(hor, zen, smoothstep(-0.02, 0.5, h));
         float glow = pow(max(dot(normalize(vec3(d.x, 0.0, d.z)), normalize(vec3(0.4, 0.0, 1.0))), 0.0), 6.0) * smoothstep(0.35, 0.0, h);
@@ -47,8 +47,8 @@ export function buildSky(ctx) {
         float n2 = texture2D(tClouds, uv + wind + lo).r * 0.6 + texture2D(tClouds, uv * 0.55 + vec2(0.5) + wind * 0.5 + lo * 0.55).b * 0.4;
         float lit = clamp(0.5 + (n - n2) * 3.5, 0.0, 1.0);
         float under = smoothstep(0.55, 0.04, h);
-        vec3 cloudDark = vec3(0.0056, 0.0054, 0.0062);
-        vec3 cloudLit = vec3(0.034, 0.029, 0.029);   // under-lighting: faintly warm, mostly grey-violet
+        vec3 cloudDark = vec3(0.0092, 0.0088, 0.0098);
+        vec3 cloudLit = vec3(0.040, 0.034, 0.034);   // under-lighting: faintly warm, mostly grey-violet
         vec3 cloud = mix(cloudDark, cloudLit, lit * (0.45 + 0.55 * under));
         cloud *= 0.72 + 0.56 * c2;
         float vis = smoothstep(-0.04, 0.12, h);

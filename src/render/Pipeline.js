@@ -22,7 +22,7 @@ export class Pipeline {
     // highway), deep blacks, restrained lens effects. Values are scene-linear HDR.
     this.params = {
       fogDensity: 0.016, fogHeight: 10, fogStart: 26, dustDensity: 0.0012,
-      fogColor: new THREE.Color(0.0152, 0.0148, 0.0160), fogColorHigh: new THREE.Color(0.0078, 0.0076, 0.0086),
+      fogColor: new THREE.Color(0.0074, 0.0070, 0.0076), fogColorHigh: new THREE.Color(0.0060, 0.0057, 0.0064),
       bloomStrength: 0.045, bloomRadius: 1.0,
       sharpen: 0.55, contrast: 1.1,
       distortion: 0.18, ca: 0.012, vignette: 0.6, grain: 0.011,
@@ -30,7 +30,7 @@ export class Pipeline {
       lift: new THREE.Vector3(0.0026, 0.0029, 0.0028), gain: new THREE.Vector3(1.0, 1.0, 1.0),
       motionBlur: 0.0,
       key: 0.028, minExp: 0.4, maxExp: 2.4,
-      flash: 0, glitch: 0, fade: 0, lightning: 0, glowGain: 5.0,
+      flash: 0, glitch: 0, fade: 0, lightning: 0, glowGain: 3.8,
     };
     this.glows = [];
     this.flashlight = null;

@@ -253,7 +253,7 @@ export class Events {
 
   van() {
     const g = this.g;
-    g.audio?.play('static', new THREE.Vector3(3.35, 1.4, -3.3));
+    g.audio?.play('static', new THREE.Vector3(4.9, 1.4, -7.4));
     g.hud.subtitle('Keys still in the ignition. The radio is on — nothing but static on 1180 AM.', 5);
   }
 

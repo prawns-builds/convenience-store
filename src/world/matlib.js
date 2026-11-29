@@ -267,11 +267,11 @@ export function makeGroundMaterial(tex) {
       float slabTone = 0.82 + 0.3 * hash12(sid);
       float patchM = smoothstep(0.62, 0.66, nzL.g * 0.8 + nzM.r * 0.35) ;
       // the lot apron by the highway is old broken asphalt, darker than the concrete slabs
-      patchM = max(patchM, smoothstep(16.0, 18.5, P.x + edgeN * 1.5));
+      patchM = max(patchM, smoothstep(14.6, 16.4, P.x + edgeN * 1.5));
       vec3 lotCol = aC.rgb * slabTone * vec3(0.3, 0.292, 0.275);
       float lotRough = aC.a;
       vec3 lotN = nC.rgb;
-      lotCol = mix(lotCol, aA.rgb * 0.6, patchM);
+      lotCol = mix(lotCol, mix(vec3(0.11), aA.rgb, 0.55) * 0.55, patchM); // old asphalt, cracks softened
       lotRough = mix(lotRough, aA.a, patchM);
       lotN = mix(lotN, nA.rgb, patchM);
       lotCol *= 1.0 - joint * 0.55 * (1.0 - patchM);
@@ -325,7 +325,7 @@ export function makeGroundMaterial(tex) {
       texRough = rgh;
       float groundPuddle = puddle;
       // oil films on the wet lot (pump islands, parking): thin-film iridescence in reflections
-      float oilZone = smoothstep(9.0, 3.0, length(vec2(P.x - 11.2, (P.y + 2.2) * 0.45))) + smoothstep(4.0, 1.5, length(P - vec2(3.4, -1.9)));
+      float oilZone = smoothstep(9.0, 3.0, length(vec2(P.x - 11.2, (P.y + 2.2) * 0.45))) + smoothstep(4.0, 1.5, length(P - vec2(4.9, -6.0)));
       float groundOil = stain * wLot * wetAmt * clamp(oilZone, 0.0, 1.0) * smoothstep(0.45, 0.7, nzH.b);
     `,
     afterNormal: /* glsl */ `
@@ -341,7 +341,9 @@ export function makeGroundMaterial(tex) {
             vec3 film = 0.55 + 0.45 * cos(6.2831853 * (th * vec3(1.0, 0.82, 0.66) + vec3(0.0, 0.33, 0.67)));
             pr *= mix(vec3(1.0), film * 1.6, groundOil);
           }
-          radiance += pr;
+          // the planar mirror replaces the probe reflection (keep a little of the probe for
+          // content outside the reflection texture) -- adding both double-counted the sheen
+          radiance = radiance * 0.2 + pr;
         }
       #endif
       {
@@ -405,7 +407,7 @@ export function makeFloorMaterial(tex, opts = {}) {
       #if defined(RE_IndirectSpecular)
       {
         vec3 nWf = transformNormalByInverseViewMatrix(normal, viewMatrix);
-        radiance += planarReflection(nWf, material.roughness, 0.02);
+        radiance = radiance * 0.25 + planarReflection(nWf, material.roughness, 0.02);
       }
       #endif
     `,

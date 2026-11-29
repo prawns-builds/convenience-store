@@ -182,7 +182,7 @@ export function buildStore(ctx) {
     const wy = SITE.windowTop - SITE.kneeH;
     for (let i = 0; i < n; i++) {
       const za = z0 + ((z1 - z0) * i) / n, zb = z0 + ((z1 - z0) * (i + 1)) / n;
-      ctx.light({ kind: 'rect', group: GROUP.STORE, pos: [0.06, SITE.kneeH + wy / 2, (za + zb) / 2], u: [0, 0, 1], v: [0, 1, 0], size: [zb - za - 0.12, wy - 0.1], color: 0xffd2a0, intensity: 0.75 * (zb - za), axis: [1, 0, 0], lambert: 1.0, cone: [-0.05, 0.2], range: 11, soft: 0.6 });
+      ctx.light({ kind: 'rect', group: GROUP.STORE, pos: [0.06, SITE.kneeH + wy / 2, (za + zb) / 2], u: [0, 0, 1], v: [0, 1, 0], size: [zb - za - 0.12, wy - 0.1], color: 0xffc48a, intensity: 3.0 * (zb - za), axis: [1, 0, 0], lambert: 1.0, cone: [-0.05, 0.2], range: 11, soft: 0.6 });
     }
   }
   // door frame + transom

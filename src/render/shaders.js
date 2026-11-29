@@ -474,8 +474,8 @@ void main() {
   float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
   col = mix(vec3(l), col, uSaturation);
   // olive-teal shadows, warm highlights (the reference's sodium-and-concrete palette)
-  vec3 shadowsTint = vec3(0.94, 1.0, 0.99);
-  vec3 highTint = vec3(1.05, 1.0, 0.92);
+  vec3 shadowsTint = vec3(1.0, 0.97, 0.985);   // faintly magenta shadows
+  vec3 highTint = vec3(1.07, 1.0, 0.9);        // warm highlights
   col *= mix(shadowsTint, highTint, smoothstep(0.05, 0.6, l));
   col = col * uGain + uLift * (1.0 - col);
 
