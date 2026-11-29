@@ -224,35 +224,42 @@ export const SSAO = /* glsl */ `
 precision highp float;
 ${DEPTH_UTILS}
 uniform sampler2D tDepth;
-uniform vec2 uFullTexel;   // full-res depth texel
+uniform vec2 uFullRes;     // full-res depth size
 uniform float uRadius;     // world radius (m)
-uniform float uProjScale;  // pixels per metre at 1 m depth (half-res)
-uniform vec2 uHalfRes;
+uniform float uProjScale;  // full-res pixels per metre at 1 m depth
 varying vec2 vUv;
-vec3 vpos(vec2 uv) { return viewPosFromDepth(uv, texture2D(tDepth, uv).r); }
+// Every depth read is at an exact full-res texel centre: a nearest fetch on a texel boundary
+// picks either side unpredictably, and on grazing planes that half-texel position error reads
+// as self-occlusion (horizontal banding on floors and ceilings).
+vec3 vposT(vec2 t) {
+  t = clamp(t, vec2(0.0), uFullRes - 1.0);
+  vec2 uv = (t + 0.5) / uFullRes;
+  return viewPosFromDepth(uv, texture2D(tDepth, uv).r);
+}
 void main() {
-  float d = texture2D(tDepth, vUv).r;
+  vec2 pix = floor(gl_FragCoord.xy);
+  vec2 t0 = pix * 2.0;                 // this half-res pixel's representative full-res texel
+  vec2 uv0 = (t0 + 0.5) / uFullRes;
+  float d = texture2D(tDepth, uv0).r;
   if (d >= 0.99999) { gl_FragColor = vec4(1.0); return; }
-  vec3 P = viewPosFromDepth(vUv, d);
+  vec3 P = viewPosFromDepth(uv0, d);
   // normal from the neighbour pair with the smaller depth step (clean silhouettes)
-  vec3 pr = vpos(vUv + vec2(uFullTexel.x, 0.0)), pl = vpos(vUv - vec2(uFullTexel.x, 0.0));
-  vec3 pu = vpos(vUv + vec2(0.0, uFullTexel.y)), pd = vpos(vUv - vec2(0.0, uFullTexel.y));
+  vec3 pr = vposT(t0 + vec2(1.0, 0.0)), pl = vposT(t0 - vec2(1.0, 0.0));
+  vec3 pu = vposT(t0 + vec2(0.0, 1.0)), pd = vposT(t0 - vec2(0.0, 1.0));
   vec3 dx = abs(pr.z - P.z) < abs(P.z - pl.z) ? pr - P : P - pl;
   vec3 dy = abs(pu.z - P.z) < abs(P.z - pd.z) ? pu - P : P - pd;
   vec3 N = normalize(cross(dx, dy));
-  // 4x4 ordered rotation
-  vec2 pix = floor(vUv * uHalfRes);
+  // 4x4 ordered rotation, cancelled by the composite's 4x4 filter
   float bayer = mod(pix.x, 4.0) * 4.0 + mod(pix.y, 4.0);
   float ang = bayer * (6.2831853 / 16.0);
-  float rPix = clamp(uRadius * uProjScale / max(-P.z, 0.1), 3.0, 90.0);
+  float rPix = clamp(uRadius * uProjScale / max(-P.z, 0.1), 6.0, 180.0);
   const int N_S = 12;
   float occ = 0.0;
   float bias = 0.0015 * -P.z;
   for (int i = 0; i < N_S; i++) {
     float t = (float(i) + 0.5) / float(N_S);
     float a = ang + float(i) * 2.39996323; // golden angle spiral
-    vec2 off = vec2(cos(a), sin(a)) * t * rPix / uHalfRes;
-    vec3 S = vpos(vUv + off);
+    vec3 S = vposT(floor(t0 + 0.5 + vec2(cos(a), sin(a)) * t * rPix));
     vec3 v = S - P;
     float vv = dot(v, v);
     float fall = max(0.0, 1.0 - vv / (uRadius * uRadius));
@@ -283,21 +290,23 @@ uniform vec3 uBoxMin;
 uniform vec3 uBoxMax;
 uniform float uLightning;
 uniform sampler2D tAO;
-uniform vec2 uAOTexel;
+uniform vec2 uAOSize;      // half-res AO size
+uniform vec2 uDepthSize;   // full-res depth size
 uniform float uAOStrength;
 varying vec2 vUv;
 
-// depth-aware 4x4 upsample of the half-res AO (also cancels its 4x4 rotation pattern)
+// depth-aware 4x4 upsample of the half-res AO (also cancels its 4x4 rotation pattern). Depth is
+// read at each AO texel's representative full-res texel centre, as the AO pass did.
 float sampleAO(float zc) {
   float s = 0.0, ws = 0.0;
-  // the 4x4 block of half-res texel centres around this pixel (exact texels, no bilinear bleed)
-  vec2 base = (floor(vUv / uAOTexel - 0.5) - 0.5) * uAOTexel;
+  vec2 k0 = floor(vUv * uAOSize - 0.5) - 1.0;
   for (int y = 0; y < 4; y++)
   for (int x = 0; x < 4; x++) {
-    vec2 uv = base + vec2(float(x), float(y)) * uAOTexel;
-    float z = viewPosFromDepth(uv, texture2D(tDepth, uv).r).z;
+    vec2 k = clamp(k0 + vec2(float(x), float(y)), vec2(0.0), uAOSize - 1.0);
+    vec2 uvD = (2.0 * k + 0.5) / uDepthSize;
+    float z = viewPosFromDepth(uvD, texture2D(tDepth, uvD).r).z;
     float w = exp(-abs(z - zc) / (0.04 * abs(zc) + 0.02) * 2.0) + 1e-4;
-    s += texture2D(tAO, uv).r * w;
+    s += texture2D(tAO, (k + 0.5) / uAOSize).r * w;
     ws += w;
   }
   return s / ws;

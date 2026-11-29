@@ -71,15 +71,15 @@ export class Pipeline {
     }));
     this.ssao = new FSPass(fsMaterial({
       uniforms: {
-        ...depthU(), tDepth: { value: null }, uFullTexel: { value: new THREE.Vector2() },
-        uRadius: { value: 0.45 }, uProjScale: { value: 500 }, uHalfRes: { value: new THREE.Vector2() },
+        ...depthU(), tDepth: { value: null }, uFullRes: { value: new THREE.Vector2() },
+        uRadius: { value: 0.45 }, uProjScale: { value: 500 },
       },
       fragmentShader: SH.SSAO,
     }));
     this.comp = new FSPass(fsMaterial({
       uniforms: {
         ...depthU(), ...box,
-        tAO: { value: null }, uAOTexel: { value: new THREE.Vector2() }, uAOStrength: { value: 0 },
+        tAO: { value: null }, uAOSize: { value: new THREE.Vector2() }, uDepthSize: { value: new THREE.Vector2() }, uAOStrength: { value: 0 },
         tColor: { value: null }, tDepth: { value: null }, tVol: { value: null }, uVolTexel: { value: new THREE.Vector2() },
         uCamPos: { value: new THREE.Vector3() }, uFogDensity: { value: 0 }, uFogHeight: { value: 10 }, uFogStart: { value: 15 }, uDustDensity: { value: 0 },
         uFogColor: { value: new THREE.Vector3() }, uFogColorHigh: { value: new THREE.Vector3() }, uFogEast: { value: 0 }, uLightning: { value: 0 },
@@ -327,14 +327,14 @@ export class Pipeline {
       const A = this.ssao.uniforms;
       A.uProjInv.value.copy(projInv); A.uViewInv.value.copy(viewInv);
       A.tDepth.value = this.rts.depthTex;
-      A.uFullTexel.value.set(1 / this.w, 1 / this.h);
-      A.uHalfRes.value.set(this.rts.ao.width, this.rts.ao.height);
+      A.uFullRes.value.set(this.w, this.h);
       A.uRadius.value = this.aoRadius;
-      // half-res pixels per metre at 1 m: (h/2) / (2 tan(fov/2))
-      A.uProjScale.value = this.rts.ao.height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) * 0.5));
+      // full-res pixels per metre at 1 m depth: h / (2 tan(fov/2))
+      A.uProjScale.value = this.h / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) * 0.5));
       this.ssao.render(R, this.rts.ao);
       C.tAO.value = this.rts.ao.texture;
-      C.uAOTexel.value.set(1 / this.rts.ao.width, 1 / this.rts.ao.height);
+      C.uAOSize.value.set(this.rts.ao.width, this.rts.ao.height);
+      C.uDepthSize.value.set(this.w, this.h);
       C.uAOStrength.value = this.aoStrength;
     } else C.uAOStrength.value = 0;
 
