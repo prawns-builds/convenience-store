@@ -246,11 +246,11 @@ export function makeGroundMaterial(tex) {
       vec4 nzH = texture2D(uNoiseTex, P * 0.29 + 0.11);
       float edgeN = (nzM.g - 0.5) * 1.4 + (nzH.r - 0.5) * 0.6;
       // region distances (negative = inside)
-      float dRoad = abs(P.x - 23.6) - 3.7;
-      float dLot = min(sdBox2(P, vec2(8.15, 2.0), vec2(10.15, 32.0)), sdBox2(P, vec2(${F((SITE.store.x0 - 2.5 + 2.0) / 2)}, ${F((SITE.store.z0 - 2.6 + 20.0) / 2)}), vec2(${F((2.0 - (SITE.store.x0 - 2.5)) / 2)}, ${F((20.0 - (SITE.store.z0 - 2.6)) / 2)})));
+      float dRoad = abs(P.x - ${F(SITE.road.center)}) - 3.7;
+      float dLot = min(sdBox2(P, vec2(${F((SITE.lot.x0 + SITE.lot.x1) / 2)}, 2.0), vec2(${F((SITE.lot.x1 - SITE.lot.x0) / 2)}, 32.0)), sdBox2(P, vec2(${F((SITE.store.x0 - 2.5 + 2.0) / 2)}, ${F((SITE.store.z0 - 2.6 + 20.0) / 2)}), vec2(${F((2.0 - (SITE.store.x0 - 2.5)) / 2)}, ${F((20.0 - (SITE.store.z0 - 2.6)) / 2)})));
       float wRoad = 1.0 - smoothstep(-0.05, 0.12, dRoad + edgeN * 0.08);
       float wLot = 1.0 - smoothstep(-0.3, 0.3, dLot + edgeN * 0.9);
-      float dShoulder = abs(P.x - 23.6) - 5.6;
+      float dShoulder = abs(P.x - ${F(SITE.road.center)}) - 5.6;
       float wGravel = (1.0 - smoothstep(-0.4, 0.5, dShoulder + edgeN * 0.8)) * (1.0 - wRoad);
       wLot *= (1.0 - wRoad);
       wGravel *= (1.0 - wLot);
@@ -270,7 +270,7 @@ export function makeGroundMaterial(tex) {
       float slabTone = 0.82 + 0.3 * hash12(sid);
       float patchM = smoothstep(0.62, 0.66, nzL.g * 0.8 + nzM.r * 0.35) ;
       // the lot apron by the highway is old broken asphalt, darker than the concrete slabs
-      patchM = max(patchM, smoothstep(11.1, 12.9, P.x + edgeN * 1.5));
+      patchM = max(patchM, smoothstep(${F(SITE.canopy.x1 + 0.2)}, ${F(SITE.canopy.x1 + 1.0)}, P.x + edgeN * 1.5));
       vec3 lotCol = aC.rgb * slabTone * vec3(0.3, 0.292, 0.275);
       float lotRough = aC.a;
       vec3 lotN = nC.rgb;
@@ -284,7 +284,7 @@ export function makeGroundMaterial(tex) {
       // road asphalt + markings
       vec3 roadCol = aA.rgb * 0.55;
       float roadRough = aA.a;
-      float cx = P.x - 23.6;
+      float cx = P.x - ${F(SITE.road.center)};
       float dash = step(0.0, sin(P.y * 6.2831853 / 12.0)) ;
       float yel = (1.0 - smoothstep(0.06, 0.08, abs(abs(cx) - 0.12))) * 1.0;
       float edgeL = 1.0 - smoothstep(0.06, 0.08, abs(abs(cx) - 3.45));
@@ -308,7 +308,7 @@ export function makeGroundMaterial(tex) {
       float pud = nzL.r * 0.75 + nzM.r * 0.35 + (0.5 - hgt) * 0.5;
       pud += wLot * 0.06 + wRoad * smoothstep(1.8, 3.6, abs(cx)) * 0.12 - wGrass * 0.25;
       pud += smoothstep(0.5, -0.3, dShoulder) * 0.1;
-      pud += smoothstep(11.7, 16.7, P.x) * (1.0 - wRoad) * 0.07; // ponding on the broken apron
+      pud += smoothstep(${F(SITE.canopy.x1)}, ${F(SITE.lot.x1 + 0.6)}, P.x) * (1.0 - wRoad) * 0.07; // ponding on the broken apron
       // under the canopy: wind-blown rain and run-off still leave sheets of water
       float puddle = smoothstep(0.68, 0.75, pud) * mix(0.75, 1.0, exposure) * uRain;
       float damp = mix(0.82, 1.0, exposure);

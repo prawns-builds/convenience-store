@@ -89,6 +89,23 @@ function wallX(b, { x0, x1, z0, z1, y1, extSide, intRegion, intMat = 'plaster', 
   }
 }
 
+// A locked steel door that never opens: static and baked (the wall lamp lights it like the wall
+// around it), with a LOCKED interaction. Local +z is the door's outward normal.
+function lockedDoor(ctx, { x, z, rotY, w, h, mat, name }) {
+  const { b } = ctx;
+  b.pushTRS(x, 0, z, rotY);
+  b.box(mat, [0, h / 2, 0], [w, h, 0.045], { lm: 28, region: 'ext' });
+  for (const sz of [1, -1]) b.box('chrome', [w / 2 - 0.12, 1.02, sz * 0.053], [0.14, 0.025, 0.03], { mode: 'vtx', subdiv: 3, region: sz > 0 ? 'ext' : 'int' });
+  b.box('steel', [w / 2 - 0.06, 1.02, 0], [0.06, 0.1, 0.075], { mode: 'vtx', subdiv: 2, region: 'ext' });
+  b.box('steel', [-w / 2 + 0.03, 1.75, 0.03], [0.03, 0.12, 0.02], { mode: 'vtx', subdiv: 2, region: 'ext' }); // hinge
+  b.box('steel', [-w / 2 + 0.03, 0.4, 0.03], [0.03, 0.12, 0.02], { mode: 'vtx', subdiv: 2, region: 'ext' });
+  b.boxCollider([0, h / 2, 0], [w, h, 0.12]);
+  b.pop();
+  const n = new THREE.Vector3(Math.sin(rotY), 0, Math.cos(rotY));
+  const pos = new THREE.Vector3(x, 1.25, z).addScaledVector(n, 0.25);
+  ctx.interact({ name, pos, radius: Math.max(0.85, w * 0.95), prompt: () => 'LOCKED', action: (g) => { g.audio?.play('locked', pos); g.hud?.subtitle('It\'s locked.'); } });
+}
+
 export function buildStore(ctx) {
   const { b, mats } = ctx;
   const T = S.wallT;
@@ -161,7 +178,7 @@ export function buildStore(ctx) {
   buildDoor(ctx, { kind: 'wood', hinge: [BX - 0.075, 0, 4.3], width: 0.9, height: 2.1, axis: 'z', swing: -1, mirror: true, region: 'int', name: 'stockDoor', sign: 'employees' });
   buildDoor(ctx, { kind: 'wood', hinge: [-12.0 + XF.x, 0, -6.94 + XF.z], width: 0.9, height: 2.1, axis: 'x', swing: -1, mirror: true, region: 'back', name: 'officeDoor' });
   // steel back door (locked) on the west wall
-  buildDoor(ctx, { kind: 'steel', hinge: [-(OZ1 - 0.06) + XF.x, 0, -2.6 + XF.z], width: 1.0, height: 2.15, axis: 'z', swing: 1, region: 'ext', name: 'backDoor', mat: 'steel', locked: true });
+  lockedDoor(ctx, { x: S.x0 + 0.06, z: -2.1 + XF.z, rotY: -Math.PI / 2, w: 1.0, h: 2.15, mat: 'steel', name: 'backDoor' });
 
   // projecting roof eave / cornice band (the strong dark line along the top of the walls in the
   // reference). The storefront under the canopy slab is skipped.
@@ -241,7 +258,7 @@ export function buildStore(ctx) {
   b.box('frame', [(GD.x0 + GD.x1) / 2, GD.h + 0.03, S.z1 + 0.02], [GD.x1 - GD.x0 + 0.12, 0.06, 0.06], { mode: 'vtx', subdiv: 2 });
   b.box('frame', [GD.x0 - 0.03, GD.h / 2, S.z1 + 0.02], [0.06, GD.h, 0.06], { mode: 'vtx', subdiv: 2 });
   b.box('frame', [GD.x1 + 0.03, GD.h / 2, S.z1 + 0.02], [0.06, GD.h, 0.06], { mode: 'vtx', subdiv: 2 });
-  buildDoor(ctx, { kind: 'steel', hinge: [GD.x0, 0, S.z1 - 0.06], width: GD.x1 - GD.x0, height: GD.h, axis: 'x', swing: -1, region: 'ext', name: 'sideDoor', mat: 'metalGreen', locked: true });
+  lockedDoor(ctx, { x: (GD.x0 + GD.x1) / 2, z: S.z1 - 0.06, rotY: 0, w: GD.x1 - GD.x0, h: GD.h, mat: 'metalGreen', name: 'sideDoor' });
 
   // rolled shutter housing above storefront
   b.box('headerWood', [0.18, 2.98, (SITE.windows[0][0] + SITE.windows[1][1]) / 2], [0.36, 0.42, SITE.windows[1][1] - SITE.windows[0][0] + 0.2], { lm: 12 });
@@ -254,7 +271,7 @@ export function buildStore(ctx) {
     const px1 = 2.3, py = 3.3, pz0 = S.z0 - 0.1, pz1 = S.z1 + 0.1;
     b.box('headerWood', [px1 / 2, py + 0.06, (pz0 + pz1) / 2], [px1, 0.12, pz1 - pz0], { lm: 6 });
     b.box('headerWood', [px1 - 0.03, py - 0.08, (pz0 + pz1) / 2], [0.06, 0.28, pz1 - pz0], { lm: 6 });
-    for (const pz of [3.05, 6.05, 9.45]) {
+    for (const pz of [3.05, 6.05]) {
       b.box('headerWood', [px1 - 0.08, py / 2, pz], [0.12, py, 0.12], { mode: 'vtx', subdiv: 3 });
       b.circleCollider([px1 - 0.08, 0, pz], 0.1, 0, 2);
     }

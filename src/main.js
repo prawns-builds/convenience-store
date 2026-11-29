@@ -158,7 +158,7 @@ async function start() {
       if (over.ending) window.__game.events.startEnding();
       if (over.figs) { const ev = window.__game.events; ev.forcePump = !!over.figs.pump; ev.figRoad.visible = !!over.figs.road; ev.state.phoneAnswered = !!over.figs.cctv; ev.state.figureRoad = over.figs.road ? 'visible' : 'hidden'; }
       if (over.lightning) window.__game.events.lightning(over.lightning);
-      if (over.car !== undefined) { const tr = window.__game.traffic; tr.spawn(); tr.dir = 1; tr.x = 21.75; tr.z = over.car; tr.car.rotation.y = Math.PI; }
+      if (over.car !== undefined) { const tr = window.__game.traffic; tr.spawn(); tr.dir = 1; tr.x = window.__game.traffic.x; tr.z = over.car; tr.car.rotation.y = Math.PI; }
       if (over.rainAmb !== undefined) window.__game.rain.uniforms.uAmbient.value.setScalar(over.rainAmb);
       if (over.debug !== undefined) { G.uDebugView.value = over.debug; pipeline.params.debugRaw = over.debug > 0; }
       pipeline.expo.uniforms.uReset.value = 1;

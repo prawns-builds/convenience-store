@@ -32,8 +32,8 @@ export const G = {
   uNoiseTex: { value: null },
   // street lights (analytic, ground only)
   uStreetZ0: { value: SITE.streetZ0 }, uStreetSpacing: { value: SITE.streetSpacing }, uStreetX: { value: SITE.streetHeadX + 0.1 }, uStreetH: { value: SITE.streetH },
-  uStreetColor: { value: new THREE.Vector3(1.0, 0.62, 0.32) }, uStreetI: { value: 85 },
-  uStreetSkipA: { value: 0 }, uStreetSkipB: { value: 1 }, // the two baked lamps
+  uStreetColor: { value: new THREE.Vector3(1.0, 0.62, 0.32) }, uStreetI: { value: 62 },
+  uStreetSkipA: { value: 0 }, uStreetSkipB: { value: -1 }, // the two baked lamps
   uRain: { value: 1 },
   uLightning: { value: 0 },
   uDebugView: { value: 0 },

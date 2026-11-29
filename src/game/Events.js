@@ -36,7 +36,7 @@ export class Events {
     // figure (shared dark material, faintly lit by flashlight)
     const mat = new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.9 });
     this.figRoad = makeFigure(mat);
-    this.figRoad.position.set(22.9, 0, 9.0);
+    this.figRoad.position.set(SITE.road.center - 0.7, 0, 9.0);
     this.figRoad.rotation.y = -Math.PI / 2 + 0.4;
     this.figRoad.visible = false;
     W.scene.add(this.figRoad);

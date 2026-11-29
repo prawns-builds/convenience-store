@@ -60,6 +60,9 @@ function makeTreeVariant(seed, flat = 0.7) {
   return { trunk, cards };
 }
 
+// everything east of the lot was authored for a road centred at x = 23.6
+const RDX = SITE.road.center - 23.6;
+
 export function buildRoadside(ctx) {
   const { b, mats } = ctx;
   const r = rng(99);
@@ -91,13 +94,13 @@ export function buildRoadside(ctx) {
     const m = new THREE.Matrix4().makeTranslation(SITE.streetPoleX, 0, z);
     poles.add(m, new THREE.Vector3(SITE.streetPoleX + 0.3, 3, z), new THREE.Vector3(1, 0, 0));
     lenses.add(m);
-    if (k === 0 || k === 1) { // the two lamps either side of the station are baked
-      ctx.light({ kind: 'point', pos: [SITE.streetHeadX + 0.1, SITE.streetH - 0.12, z], radius: 0.18, color: 0xffcf9e, intensity: 110, axis: [0, -1, 0], lambert: 0.6, cone: [0.25, 0.55], range: 34, soft: 0.5 });
+    if (k === 0 || k === -1) { // the two lamps beside the station are baked
+      ctx.light({ kind: 'point', pos: [SITE.streetHeadX + 0.1, SITE.streetH - 0.12, z], radius: 0.18, color: 0xffcf9e, intensity: 78, axis: [0, -1, 0], lambert: 0.6, cone: [0.25, 0.55], range: 34, soft: 0.5 });
     }
     ctx.glows.push({ pos: new THREE.Vector3(SITE.streetHeadX + 0.1, SITE.streetH - 0.25, z), color: new THREE.Color(0xf6dccf), power: 6.5, exterior: true, down: 0.85, group: -1 });
     b.circleCollider([SITE.streetPoleX, 0, z], 0.2, 0, 2);
   }
-  ctx.lightCones = buildLightCones(ctx.scene, coneHeads, { height: SITE.streetH - 0.13, radius: 5.2, intensity: 0.16, color: 0xf7dccb });
+  ctx.lightCones = buildLightCones(ctx.scene, coneHeads, { height: SITE.streetH - 0.13, radius: 4.4, intensity: 0.16, color: 0xf7dccb });
 
   // (no power lines: the reference shows only fence posts beyond the road)
 
@@ -105,9 +108,9 @@ export function buildRoadside(ctx) {
   const postGeo = new THREE.BoxGeometry(0.1, 1.2, 0.1).translate(0, 0.6, 0);
   const posts = ctx.instances('fencePosts', postGeo, 'woodDark', { mode: 'inst' });
   for (let z = -260; z <= 260; z += 3.2) {
-    const m = new THREE.Matrix4().makeRotationY((r() - 0.5) * 0.3).setPosition(33.2 + (r() - 0.5) * 0.15, 0, z);
+    const m = new THREE.Matrix4().makeRotationY((r() - 0.5) * 0.3).setPosition(33.2 + RDX + (r() - 0.5) * 0.15, 0, z);
     m.multiply(new THREE.Matrix4().makeRotationZ((r() - 0.5) * 0.12));
-    posts.add(m, new THREE.Vector3(33.2, 0.8, z), new THREE.Vector3(-1, 0, 0));
+    posts.add(m, new THREE.Vector3(33.2 + RDX, 0.8, z), new THREE.Vector3(-1, 0, 0));
   }
 
   // ------------------------------------------------------------ trees (instanced variants)
@@ -117,23 +120,23 @@ export function buildRoadside(ctx) {
   // field across the road: scattered savanna-like trees in clusters
   for (let i = 0; i < 140; i++) {
     const z = -300 + r() * 600;
-    const x = 39.7 + r() * 160;
+    const x = 39.7 + RDX + r() * 160;
     placements.push([x, z, 0.8 + r() * 0.7]);
   }
   // a dense acacia tree line just beyond the fence, layering back into the fog (reference)
   for (let i = 0; i < 120; i++) {
     const z = -200 + r() * 400;
-    const x = 42.7 + Math.pow(r(), 1.4) * 60;   // starts well past the fence: hazy, layered
+    const x = 42.7 + RDX + Math.pow(r(), 1.4) * 60;   // starts well past the fence: hazy, layered
     placements.push([x, z, 0.95 + r() * 0.65]);
   }
   // behind the store + north/south of the lot
   for (let i = 0; i < 70; i++) {
     let x, z;
-    do { x = -120 + r() * 150; z = -200 + r() * 400; } while ((x > -26 && x < 29.7 && z > -40 && z < 46) || (x > 15.7 && x < 35.7));
+    do { x = -120 + r() * 150; z = -200 + r() * 400; } while ((x > -26 && x < 29.7 + RDX && z > -40 && z < 46) || (x > 15.7 + RDX && x < 35.7 + RDX));
     placements.push([x, z, 0.8 + r() * 0.7]);
   }
   // a few close, characterful trees
-  placements.push([-15, 22, 1.25], [-19, -10, 1.15], [14, 40, 1.1], [37.7, -14, 1.3], [36.7, 22, 1.2]);
+  placements.push([-15, 22, 1.25], [-19, -10, 1.15], [14, 40, 1.1], [37.7 + RDX, -14, 1.3], [36.7 + RDX, 22, 1.2]);
   const byVar = variants.map(() => []);
   placements.forEach((p, i) => byVar[i % variants.length].push(p));
   variants.forEach((v, vi) => {
@@ -172,20 +175,20 @@ export function buildRoadside(ctx) {
     const z = -70 + r() * 150;
     const side = r();
     let x;
-    if (side < 0.35) x = 18.5 + r() * 1.2; // lot-road shoulder
-    else if (side < 0.6) x = 27.5 + r() * 6; // beyond road
+    if (side < 0.35) x = SITE.lot.x1 + 0.2 + r() * (SITE.road.x0 - SITE.lot.x1 - 0.4); // lot-road verge
+    else if (side < 0.6) x = 27.5 + RDX + r() * 6; // beyond road
     else if (side < 0.8) x = -12 - r() * 25; // behind the store
-    else { x = 28.7 + r() * 25; }
+    else { x = 28.7 + RDX + r() * 25; }
     tuftAt(x, z, 0.6 + r() * 0.8);
   }
   // weeds along the store façade base and in slab joints
   for (let i = 0; i < 60; i++) tuftAt(0.15 + r() * 0.35, -6.5 + r() * 21, 0.4 + r() * 0.4);
-  for (let i = 0; i < 10; i++) { const jx = Math.round((2 + r() * 20) / 4.5) * 4.5; tuftAt(jx + (r() - 0.5) * 0.1, -25 + r() * 55, 0.2 + r() * 0.2); }
+  for (let i = 0; i < 10; i++) { const jx = Math.round((2 + r() * (SITE.lot.x1 - 3)) / 4.5) * 4.5; tuftAt(jx + (r() - 0.5) * 0.1, -25 + r() * 55, 0.2 + r() * 0.2); }
 
   // ------------------------------------------------------------ road signs
   {
     if (!mats.custom.signRoad) mats.define('signRoad', { map: signTexture('roadSign'), roughness: 0.35, porosity: 0.1, wetRough: 0.08, metalness: 0.2 });
-    const sx = 28.9, sz = 40;
+    const sx = 28.9 + RDX, sz = 40;
     b.cylinder('steel', [sx, 0, sz - 0.9], 0.04, 3.1, { segments: 8, subdiv: 2 });
     b.cylinder('steel', [sx, 0, sz + 0.9], 0.04, 3.1, { segments: 8, subdiv: 2 });
     b.quad('signRoad', [sx - 0.03, 2.6, sz], [0, 0, 1], [0, 1, 0], 1.2, 0.6, { mode: 'vtx', subdiv: 3, uvFit: true });

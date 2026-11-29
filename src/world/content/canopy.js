@@ -85,8 +85,8 @@ export function buildCanopy(ctx) {
     const [ix, iz] = SITE.islands[i];
     const L = 4.0;
     b.box('curb', [ix - 0.42, 0.09, iz + 0.3], [1.9, 0.18, L], { lm: 16, skip: ['ny'] });
-    pump(b, ix - 0.86, iz + 0.25, 0);
-    barrel(b, ix + 0.06, iz + 0.92, 0.18, i === 0 ? ['metalDark', 'metalWhite'] : ['metalGreen', 'metalWhite']);
+    pump(b, ix - 0.72, iz + 1.3, 0);
+    barrel(b, ix + 0.2, iz + 1.98, 0.18, i === 0 ? ['metalDark', 'metalWhite'] : ['metalGreen', 'metalWhite']);
   }
   // barrel on the walkway between the ICE chest and the bench (reference)
   barrel(b, 0.6, 6.45, 0.0, ['metalDark', 'metalWhite']);

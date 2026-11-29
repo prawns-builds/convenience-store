@@ -457,7 +457,7 @@ export function buildInterior(ctx) {
   }
 
   // window posters (inside, facing out) + paper backs
-  const posters = [[1.6, 1.55, -1], [5.6, 1.5, 4]];
+  const posters = [[1.6, 1.55, -1]]; // the big window stays clear (reference)
   posters.forEach(([z, y, v], i) => {
     const key = 'poster' + i;
     const tex = v < 0 ? signTexture('missing') : signTexture('poster', { v });
