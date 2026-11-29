@@ -22,7 +22,7 @@ export class Pipeline {
     // Look: crisp near field, fog that only builds with distance (street lights fading down the
     // highway), deep blacks, restrained lens effects. Values are scene-linear HDR.
     this.params = {
-      fogDensity: 0.02, fogHeight: 10, fogStart: 26, fogEast: 3.6, dustDensity: 0.0012,
+      fogDensity: 0.024, fogHeight: 10, fogStart: 18, fogEast: 3.6, dustDensity: 0.0012,
       fogColor: new THREE.Color(0.0063, 0.0060, 0.0065), fogColorHigh: new THREE.Color(0.0051, 0.0048, 0.0054),
       bloomStrength: 0.045, bloomRadius: 1.0,
       sharpen: 0.55, contrast: 1.1, shoulder: 0.2,

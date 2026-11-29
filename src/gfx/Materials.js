@@ -22,8 +22,8 @@ export const G = {
   uReflCamPos: { value: new THREE.Vector3() },
   // reflection-pass fog (set every frame from Pipeline.params)
   uFogColor: { value: new THREE.Vector3(0.0063, 0.0060, 0.0065) },
-  uFogDensity: { value: 0.02 },
-  uFogStart: { value: 26 },
+  uFogDensity: { value: 0.024 },
+  uFogStart: { value: 18 },
   uStoreMin: { value: new THREE.Vector2(SITE.store.x0 - 0.3, SITE.store.z0 - 0.3) },
   uStoreMax: { value: new THREE.Vector2(SITE.store.x1 + 0.3, SITE.store.z1 + 0.3) },
   // planar reflection
