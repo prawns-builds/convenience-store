@@ -181,7 +181,7 @@ export function buildStore(ctx) {
     const wy = SITE.windowTop - SITE.kneeH;
     for (let i = 0; i < n; i++) {
       const za = z0 + ((z1 - z0) * i) / n, zb = z0 + ((z1 - z0) * (i + 1)) / n;
-      ctx.light({ kind: 'rect', group: GROUP.STORE, pos: [0.06, SITE.kneeH + wy / 2, (za + zb) / 2], u: [0, 0, 1], v: [0, 1, 0], size: [zb - za - 0.12, wy - 0.1], color: 0xffc48a, intensity: 5.0 * (zb - za), axis: [1, 0, 0], lambert: 1.0, cone: [-0.05, 0.2], range: 11, soft: 0.6 });
+      ctx.light({ kind: 'rect', group: GROUP.STORE, pos: [0.06, SITE.kneeH + wy / 2, (za + zb) / 2], u: [0, 0, 1], v: [0, 1, 0], size: [zb - za - 0.12, wy - 0.1], color: 0xffc48a, intensity: 7.0 * (zb - za), axis: [1, 0, 0], lambert: 1.0, cone: [-0.05, 0.2], range: 11, soft: 0.6 });
     }
   }
   // door frame + transom
@@ -218,7 +218,7 @@ export function buildStore(ctx) {
     b.pushEuler(1.5, py - 0.065, -2.2, Math.PI / 2, 0, 0);
     b.cylinder('emTube', [0, -0.6, 0], 0.014, 1.2, { segments: 8, mode: 'none', caps: [true, true] });
     b.pop();
-    ctx.light({ kind: 'tube', a: [1.5, py - 0.09, -2.75], b: [1.5, py - 0.09, -1.65], color: 0xe4eeff, intensity: 4.0, lambert: 0.4, cone: [-0.6, -0.05], range: 12, soft: 0.25, glow: { power: 0.35, exterior: true, down: 0.3, color: 0xdfe8ff } });
+    ctx.light({ kind: 'tube', a: [1.5, py - 0.09, -2.75], b: [1.5, py - 0.09, -1.65], color: 0xe4eeff, intensity: 2.5, lambert: 0.4, cone: [-0.6, -0.05], range: 12, soft: 0.25, glow: { power: 0.35, exterior: true, down: 0.3, color: 0xdfe8ff } });
   }
 
   // downspouts + conduit

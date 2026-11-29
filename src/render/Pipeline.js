@@ -29,7 +29,7 @@ export class Pipeline {
       exposureBias: 1.0, saturation: 0.86,
       lift: new THREE.Vector3(0.0026, 0.0029, 0.0028), gain: new THREE.Vector3(1.0, 1.0, 1.0),
       motionBlur: 0.0,
-      key: 0.025, minExp: 0.4, maxExp: 2.4,
+      key: 0.025, minExp: 0.4, maxExp: 2.4, adapt: 1.0,
       flash: 0, glitch: 0, fade: 0, lightning: 0, glowGain: 3.2,
     };
     this.glows = [];
@@ -77,7 +77,7 @@ export class Pipeline {
     this.expo = new FSPass(fsMaterial({
       uniforms: {
         tSrc: { value: null }, tPrev: { value: null }, uDt: { value: 0.016 }, uKey: { value: 0.18 },
-        uRange: { value: new THREE.Vector2(0.5, 20) }, uSpeedUp: { value: 1.2 }, uSpeedDown: { value: 2.0 }, uReset: { value: 1 },
+        uRange: { value: new THREE.Vector2(0.5, 20) }, uSpeedUp: { value: 1.2 }, uSpeedDown: { value: 2.0 }, uReset: { value: 1 }, uAdapt: { value: 0.45 },
       },
       fragmentShader: SH.EXPOSURE,
     }));
@@ -312,6 +312,7 @@ export class Pipeline {
     E.uDt.value = Math.min(dt, 0.1);
     E.uKey.value = P.key;
     E.uRange.value.set(P.minExp, P.maxExp);
+    E.uAdapt.value = P.adapt;
     this.expIdx = 1 - this.expIdx;
     this.expo.render(R, this.expRT[this.expIdx]);
     E.uReset.value = 0;

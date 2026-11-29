@@ -308,6 +308,7 @@ uniform vec2 uRange;         // min, max exposure
 uniform float uSpeedUp;
 uniform float uSpeedDown;
 uniform float uReset;
+uniform float uAdapt;
 varying vec2 vUv;
 void main() {
   float sum = 0.0, wsum = 0.0;
@@ -322,7 +323,8 @@ void main() {
     wsum += w;
   }
   float avg = exp(sum / wsum);
-  float target = clamp(uKey / max(avg, 1e-5), uRange.x, uRange.y);
+  // partial adaptation: exposure follows only part of the scene change (uAdapt = 1 is full AE)
+  float target = clamp(pow(uKey / max(avg, 1e-5), uAdapt), uRange.x, uRange.y);
   float prev = texture2D(tPrev, vec2(0.5)).r;
   if (uReset > 0.5 || prev <= 0.0) prev = target;
   float speed = target > prev ? uSpeedUp : uSpeedDown;

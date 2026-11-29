@@ -27,7 +27,7 @@ export const MATS = {
   metalYellow: { tex: 'metal', paint: 0xb88a1c, porosity: 0.2, wetRough: 0.12 },
   metalShelf: { color: 0xc4bfae, roughness: 0.55, metalness: 0.15, grime: 0.12 },
   shelfWood: { tex: 'wood', color: 0x9c7a58, roughness: 0.62, grime: 0.15 },
-  headerWood: { tex: 'wood', color: 0x4a3a2c, porosity: 0.5, wetRough: 0.3, grime: 0.3 },
+  headerWood: { tex: 'wood', color: 0x382a20, porosity: 0.5, wetRough: 0.3, grime: 0.3 },
   frame: { color: 0x1d1f20, roughness: 0.5, metalness: 0.6 },
   aluminum: { color: 0x8c8e8e, roughness: 0.35, metalness: 0.9 },
   steel: { color: 0x6c6d6c, roughness: 0.5, metalness: 0.85 },
@@ -307,7 +307,7 @@ export function makeGroundMaterial(tex) {
       pud += smoothstep(0.5, -0.3, dShoulder) * 0.1;
       pud += smoothstep(11.7, 16.7, P.x) * (1.0 - wRoad) * 0.07; // ponding on the broken apron
       // under the canopy: wind-blown rain and run-off still leave sheets of water
-      float puddle = smoothstep(0.71, 0.77, pud) * mix(0.75, 1.0, exposure) * uRain;
+      float puddle = smoothstep(0.68, 0.75, pud) * mix(0.75, 1.0, exposure) * uRain;
       float damp = mix(0.82, 1.0, exposure);
       float wetAmt = damp * uRain;
       alb *= mix(1.0, 0.42, wetAmt * (1.0 - wGrass * 0.4));
@@ -325,7 +325,7 @@ export function makeGroundMaterial(tex) {
       texRough = rgh;
       float groundPuddle = puddle;
       // oil films on the wet lot (pump islands, parking): thin-film iridescence in reflections
-      float oilZone = smoothstep(9.0, 3.0, length(vec2(P.x - 7.4, (P.y + 2.2) * 0.45))) + smoothstep(4.0, 1.5, length(P - vec2(4.4, -6.0)));
+      float oilZone = smoothstep(9.0, 3.0, length(vec2(P.x - 7.4, (P.y + 2.2) * 0.45))) + smoothstep(4.0, 1.5, length(P - vec2(4.4, -5.0)));
       float groundOil = stain * wLot * wetAmt * clamp(oilZone, 0.0, 1.0) * smoothstep(0.45, 0.7, nzH.b);
     `,
     afterNormal: /* glsl */ `

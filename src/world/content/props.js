@@ -34,7 +34,7 @@ function wallLamp(ctx, x, y, z, rotY, power = 9, group = -1) {
   b.pop();
   if (broken) return;
   const p = new THREE.Vector3(0, 0.05, 0.13).applyAxisAngle(new THREE.Vector3(0, 1, 0), rotY).add(new THREE.Vector3(x, y, z));
-  ctx.light({ kind: 'point', group, pos: [p.x, p.y, p.z], color: 0xffa65c, intensity: power, radius: 0.06, axis: [0, -1, 0], lambert: 0.35, cone: [-0.75, -0.35], range: 14, soft: 0.12, glow: { power: 2.2, exterior: true, down: 0.6, color: 0xffb070 } });
+  ctx.light({ kind: 'point', group, pos: [p.x, p.y, p.z], color: 0xffa65c, intensity: power * 1.8, radius: 0.06, axis: [0, -1, 0], lambert: 0.25, cone: [-0.92, -0.25], range: 16, soft: 0.12, glow: { power: 2.6, exterior: true, down: 0.6, color: 0xffb070 } });
 }
 
 function bench(ctx, x, z, len, rotY) {
