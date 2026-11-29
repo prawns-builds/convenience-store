@@ -14,7 +14,7 @@ export const SITE = {
   greenDoor: { x0: -3.0, x1: -2.0, h: 2.15 }, // south wall, opens behind the counter
   windows: [[0.0, 2.0], [3.0, 6.0]],
   kneeH: 0.72, windowTop: 2.7,
-  canopy: { x0: 0, x1: 10.2, z0: -10.5, z1: 6.4, y0: 3.9, slab: 0.22, fasciaH: 0.75 },
+  canopy: { x0: 0, x1: 10.2, z0: -10.5, z1: 5.6, y0: 4.2, slab: 0.22, fasciaH: 0.75 },
   pillars: [[6.9, -4.8], [6.9, 3.2]], // near the south end of each island (reference)
   islands: [[6.9, -6.2], [6.9, 1.8]],
   // the highway runs close past the canopy: a grass verge with the street lights, then the road

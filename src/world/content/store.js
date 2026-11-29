@@ -135,8 +135,9 @@ export function buildStore(ctx) {
   const GD = SITE.greenDoor;
   // front (east) wall: x in [-T, 0]. The storefront under the canopy wears darker weathered
   // paint; the solid south end with the signs and the lamp is the pale stucco.
-  wallZ(b, { x0: -T, x1: 0, z0: S.z0, z1: CZ, y1: H, extSide: 'px', intRegion: 'int', extMat: 'stuccoDark', openings: [...winOpen, doorOpen] });
-  wallZ(b, { x0: -T, x1: 0, z0: CZ, z1: S.z1, y1: H, extSide: 'px', intRegion: 'int' });
+  const splitZ = Math.max(CZ, SITE.windows[SITE.windows.length - 1][1]);
+  wallZ(b, { x0: -T, x1: 0, z0: S.z0, z1: splitZ, y1: H, extSide: 'px', intRegion: 'int', extMat: 'stuccoDark', openings: [...winOpen, doorOpen] });
+  wallZ(b, { x0: -T, x1: 0, z0: splitZ, z1: S.z1, y1: H, extSide: 'px', intRegion: 'int' });
   // north + south walls of the sales block
   wallX(b, { x0: BXm, x1: 0, z0: S.z0, z1: S.z0 + T, y1: H, extSide: 'nz', intRegion: 'int', extMat: 'stuccoRear' });
   wallX(b, { x0: BXm, x1: 0, z0: S.z1 - T, z1: S.z1, y1: H, extSide: 'pz', intRegion: 'int', openings: [{ x0: GD.x0, x1: GD.x1, y0: 0, y1: GD.h }] });
