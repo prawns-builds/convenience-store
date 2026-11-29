@@ -56,6 +56,9 @@ export function buildSky(ctx) {
         // thin bright rims where clouds break up
         float edge = smoothstep(0.0, 0.3, dens) * (1.0 - smoothstep(0.35, 0.9, dens));
         col += edge * vis * vec3(0.004, 0.0038, 0.0036) * (0.5 + under);
+        // the highway lamp corridor lights the cloud deck to the east; the west stays dark
+        float eastSky = smoothstep(-0.3, 0.9, dot(normalize(d.xz + vec2(1e-5)), vec2(0.99, -0.12)));
+        col *= mix(0.82, 1.45, eastSky);
         // lightning
         float fl = uLightning * (0.25 + 0.75 * pow(max(dot(d, uFlashDir), 0.0), 3.0));
         col += fl * vec3(0.55, 0.6, 0.78) * (0.25 + dens * 2.0) * vis;

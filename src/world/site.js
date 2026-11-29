@@ -3,7 +3,7 @@ export const SITE = {
   store: { x0: -10, x1: 0, z0: -7, z1: 15, wallT: 0.3, wallH: 4.75, roofY: 4.25, ceilY: 3.0 },
   partitionZ: 6.5,
   door: { z0: 1.6, z1: 3.6, h: 2.3 },
-  greenDoor: { z0: 13.0, z1: 14.0, h: 2.15 },
+  greenDoor: { x0: -2.6, x1: -1.6, h: 2.15 }, // south wall
   windows: [[-6.4, 1.6], [3.6, 6.4]],
   kneeH: 0.72, windowTop: 2.7,
   canopy: { x0: 0, x1: 11.0, z0: -10.5, z1: 6.4, y0: 4.35, slab: 0.22, fasciaH: 1.1 },

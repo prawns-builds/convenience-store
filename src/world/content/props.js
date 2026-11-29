@@ -59,10 +59,10 @@ function bench(ctx, x, z, len, rotY) {
 export function buildProps(ctx) {
   const { b, mats } = ctx;
   // ------------------------------------------------------------ façade: lamps + signs (solid section z 6.5..15)
-  wallLamp(ctx, 0.0, 2.72, 13.5, Math.PI / 2, 8);
+  wallLamp(ctx, -1.45, 2.72, SITE.store.z1, 0, 8); // over the green side door (south face)
   wallLamp(ctx, 0.0, 3.0, 10.3, Math.PI / 2, 10, GROUP.LAMP); // pops when you walk up to the store
   wallLamp(ctx, 0.0, 3.0, -6.75, Math.PI / 2, 0); // broken lamp (dark)
-  tinSign(ctx, 'signVesper', signTexture('vesperWall'), 0.0, 2.05, 11.85, 1.3, 0.98);
+  tinSign(ctx, 'signVesper', signTexture('vesperWall'), -0.78, 2.0, SITE.store.z1, 1.2, 0.9, 0);
   tinSign(ctx, 'signOil', signTexture('motorOil'), 0.0, 1.95, 8.95, 0.72, 0.96);
   tinSign(ctx, 'signTires', signTexture('tires'), 0.0, 2.15, 7.45, 0.82, 0.41);
 
@@ -99,10 +99,10 @@ export function buildProps(ctx) {
   // second barrel by the bench
   // (built by canopy.js)
 
-  // ------------------------------------------------------------ payphone on the south wall
+  // ------------------------------------------------------------ payphone on the north wall
   {
-    const px = -2.6, pz = SITE.store.z1;
-    b.pushTRS(px, 0, pz, 0);
+    const px = -5.2, pz = SITE.store.z0;
+    b.pushTRS(px, 0, pz, Math.PI);
     b.box('metalBlue', [0, 2.12, 0.28], [0.75, 0.12, 0.56], { mode: 'vtx', subdiv: 5 });
     b.box('steel', [-0.36, 1.45, 0.25], [0.025, 1.3, 0.5], { mode: 'vtx', subdiv: 4 });
     b.box('steel', [0.36, 1.45, 0.25], [0.025, 1.3, 0.5], { mode: 'vtx', subdiv: 4 });
@@ -113,8 +113,8 @@ export function buildProps(ctx) {
     const cord = new THREE.CatmullRomCurve3([new THREE.Vector3(-0.12, 1.3, 0.2), new THREE.Vector3(-0.13, 1.05, 0.24), new THREE.Vector3(-0.08, 0.98, 0.22), new THREE.Vector3(-0.02, 1.15, 0.19)]);
     b.geometry('steel', new THREE.TubeGeometry(cord, 16, 0.008, 5, false), { mode: 'vtx' });
     b.pop();
-    b.boxCollider([px, 1, pz + 0.28], [0.8, 2, 0.56]);
-    ctx.interact({ name: 'payphone', pos: new THREE.Vector3(px, 1.4, pz + 0.3), radius: 0.7, prompt: () => '[E] PICK UP', action: (g) => g.events?.payphone?.() });
+    b.boxCollider([px, 1, pz - 0.28], [0.8, 2, 0.56]);
+    ctx.interact({ name: 'payphone', pos: new THREE.Vector3(px, 1.4, pz - 0.3), radius: 0.7, prompt: () => '[E] PICK UP', action: (g) => g.events?.payphone?.() });
   }
 
   // ------------------------------------------------------------ propane exchange cage (north wall)

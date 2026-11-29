@@ -246,7 +246,7 @@ export class Events {
   payphone() {
     const g = this.g;
     this.state.payphone++;
-    g.audio?.play('static', new THREE.Vector3(-2.6, 1.4, 15.3));
+    g.audio?.play('static', new THREE.Vector3(-5.2, 1.4, -7.3));
     const lines = ['Dead line. Rain drumming on the hood.', 'Someone is breathing on the other end.', 'A voice, far away: "...pump two..."'];
     g.hud.subtitle(lines[Math.min(lines.length - 1, this.state.payphone - 1)], 4);
   }
@@ -298,7 +298,7 @@ export class Events {
     // knock on the side door when standing in the stockroom
     if (!st.knocked && p.x > -6.8 && p.x < -0.3 && p.z > 8 && p.z < 14.7 && this.t > 30) {
       st.knocked = true;
-      this.after(1.5, () => g.audio?.play('knock', new THREE.Vector3(0.3, 1.2, 13.5)));
+      this.after(1.5, () => g.audio?.play('knock', new THREE.Vector3(-2.1, 1.2, 15.3)));
     }
     // CCTV-only figure appears after the phone call
     this.figCCTV.visible = st.phoneAnswered;

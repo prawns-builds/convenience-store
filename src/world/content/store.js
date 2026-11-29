@@ -108,18 +108,17 @@ export function buildStore(ctx) {
   // ------------------------------------------------------------------ exterior walls
   const winOpen = SITE.windows.map(([z0, z1]) => ({ z0, z1, y0: SITE.kneeH, y1: SITE.windowTop }));
   const doorOpen = { z0: SITE.door.z0, z1: SITE.door.z1, y0: 0, y1: SITE.windowTop };
-  const greenOpen = { z0: SITE.greenDoor.z0, z1: SITE.greenDoor.z1, y0: 0, y1: SITE.greenDoor.h };
   // front (east) wall: x in [-T, 0]
   // storefront section sits under the canopy: darker weathered paint (reads dark in the reference)
   wallZ(b, { x0: -T, x1: 0, z0: S.z0, z1: PZ + 0.075, y1: H, extSide: 'px', intRegion: 'int', extMat: 'stuccoDark', openings: [...winOpen, doorOpen] });
-  wallZ(b, { x0: -T, x1: 0, z0: PZ + 0.075, z1: S.z1, y1: H, extSide: 'px', intRegion: 'back', intMat: 'plasterBack', openings: [greenOpen] });
+  wallZ(b, { x0: -T, x1: 0, z0: PZ + 0.075, z1: S.z1, y1: H, extSide: 'px', intRegion: 'back', intMat: 'plasterBack' });
   // back (west) wall
   wallZ(b, { x0: S.x0, x1: S.x0 + T, z0: S.z0, z1: PZ + 0.075, y1: H, extSide: 'nx', intRegion: 'int', extMat: 'stuccoRear' });
   wallZ(b, { x0: S.x0, x1: S.x0 + T, z0: PZ + 0.075, z1: S.z1, y1: H, extSide: 'nx', intRegion: 'back', intMat: 'plasterBack', extMat: 'stuccoRear' });
   // north wall
   wallX(b, { x0: S.x0, x1: 0, z0: S.z0, z1: S.z0 + T, y1: H, extSide: 'nz', intRegion: 'int', extMat: 'stuccoRear' });
   // south wall (with a high small window in the stockroom)
-  wallX(b, { x0: S.x0, x1: 0, z0: S.z1 - T, z1: S.z1, y1: H, extSide: 'pz', intRegion: 'back', intMat: 'plasterBack', openings: [{ x0: -4.2, x1: -3.2, y0: 1.9, y1: 2.5 }] });
+  wallX(b, { x0: S.x0, x1: 0, z0: S.z1 - T, z1: S.z1, y1: H, extSide: 'pz', intRegion: 'back', intMat: 'plasterBack', openings: [{ x0: -4.2, x1: -3.2, y0: 1.9, y1: 2.5 }, { x0: SITE.greenDoor.x0, x1: SITE.greenDoor.x1, y0: 0, y1: SITE.greenDoor.h }] });
   b.quad('glass', [-3.7, 2.2, S.z1 - T / 2], [1, 0, 0], [0, 1, 0], 0.5, 0.3, { mode: 'none', region: 'back' });
 
   // projecting roof eave / cornice band (the strong dark line along the top of the walls in the
@@ -196,10 +195,10 @@ export function buildStore(ctx) {
   buildDoor(ctx, { kind: 'glassDouble', hinge: [-0.12, 0, D.z1 - 0.07], width: (D.z1 - D.z0 - 0.14) / 2, height: SITE.door.h, axis: 'z', swing: 1, mirror: true, region: 'ext', name: 'entrance2', chime: true });
   // green steel side door into stockroom
   const GD = SITE.greenDoor;
-  b.box('frame', [0.02, GD.h + 0.03, (GD.z0 + GD.z1) / 2], [0.06, 0.06, GD.z1 - GD.z0 + 0.12], { mode: 'vtx', subdiv: 2 });
-  b.box('frame', [0.02, GD.h / 2, GD.z0 - 0.03], [0.06, GD.h, 0.06], { mode: 'vtx', subdiv: 2 });
-  b.box('frame', [0.02, GD.h / 2, GD.z1 + 0.03], [0.06, GD.h, 0.06], { mode: 'vtx', subdiv: 2 });
-  buildDoor(ctx, { kind: 'steel', hinge: [-0.06, 0, GD.z1], width: GD.z1 - GD.z0, height: GD.h, axis: 'z', swing: 1, mirror: true, region: 'ext', name: 'sideDoor', mat: 'metalGreen', locked: true });
+  b.box('frame', [(GD.x0 + GD.x1) / 2, GD.h + 0.03, S.z1 + 0.02], [GD.x1 - GD.x0 + 0.12, 0.06, 0.06], { mode: 'vtx', subdiv: 2 });
+  b.box('frame', [GD.x0 - 0.03, GD.h / 2, S.z1 + 0.02], [0.06, GD.h, 0.06], { mode: 'vtx', subdiv: 2 });
+  b.box('frame', [GD.x1 + 0.03, GD.h / 2, S.z1 + 0.02], [0.06, GD.h, 0.06], { mode: 'vtx', subdiv: 2 });
+  buildDoor(ctx, { kind: 'steel', hinge: [GD.x0, 0, S.z1 - 0.06], width: GD.x1 - GD.x0, height: GD.h, axis: 'x', swing: -1, region: 'ext', name: 'sideDoor', mat: 'metalGreen', locked: true });
 
   // rolled shutter housing above storefront
   b.box('headerWood', [0.18, 2.98, (SITE.windows[0][0] + SITE.windows[1][1]) / 2], [0.36, 0.42, SITE.windows[1][1] - SITE.windows[0][0] + 0.2], { lm: 12 });
