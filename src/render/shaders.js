@@ -230,6 +230,7 @@ uniform float uFogStart;
 uniform float uDustDensity;
 uniform vec3 uFogColor;
 uniform vec3 uFogColorHigh;
+uniform float uFogEast;
 uniform vec3 uBoxMin;
 uniform vec3 uBoxMax;
 uniform float uLightning;
@@ -275,6 +276,9 @@ void main() {
   if (sky) od = max(od, 0.0) * 0.4; // keep the luminous horizon and cloud forms readable
   float T = exp(-od);
   vec3 fogCol = mix(uFogColor, uFogColorHigh, clamp(rd.y * 2.5 + 0.2, 0.0, 1.0));
+  // the highway lamp corridor lights the fog to the east: a luminous band that way
+  vec2 hz = rd.xz / max(length(rd.xz), 1e-4);
+  fogCol *= 1.0 + uFogEast * smoothstep(-0.25, 0.95, dot(hz, vec2(0.99, -0.12))) * smoothstep(0.6, 0.0, rd.y);
   fogCol *= 1.0 + uLightning * 6.0;
   col = col * T + fogCol * (1.0 - T);
 
@@ -475,8 +479,8 @@ void main() {
   float l = dot(col, vec3(0.2126, 0.7152, 0.0722));
   col = mix(vec3(l), col, uSaturation);
   // olive-teal shadows, warm highlights (the reference's sodium-and-concrete palette)
-  vec3 shadowsTint = vec3(1.01, 0.955, 0.985); // faintly magenta shadows
-  vec3 highTint = vec3(1.075, 0.995, 0.9);     // warm highlights
+  vec3 shadowsTint = vec3(1.015, 0.945, 0.99); // faintly magenta shadows
+  vec3 highTint = vec3(1.07, 0.99, 0.92);      // warm highlights
   col *= mix(shadowsTint, highTint, smoothstep(0.05, 0.6, l));
   col = col * uGain + uLift * (1.0 - col);
   // highlight shoulder: the reference camera rolls its brights off early (lamp-lit fog, wet

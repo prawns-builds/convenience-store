@@ -81,7 +81,7 @@ export class World {
     this.colliders = [];
     this.groupLevels = [1, 1, 1, 1];
     // one colour per group (group lights bake luminance only)
-    this.groupColors = [new THREE.Color(0xffc893), new THREE.Color(0xffa65c), new THREE.Color(0xe4eeff), new THREE.Color(0xdcecff)];
+    this.groupColors = [new THREE.Color(0xffc893), new THREE.Color(0xffa65c), new THREE.Color(0xf2efe4), new THREE.Color(0xdcecff)];
     this.groupEmissives = [[], [], [], []];
     this.updaters = [];
   }
@@ -291,8 +291,8 @@ export class World {
       if (group >= 0) this.groupEmissives[group].push(m);
       return m;
     };
-    reg('emTube', 0xe6f0ff, 20);
-    reg('emTubeFlicker', 0xe6f0ff, 20, GROUP.FLICKER_EXT);
+    reg('emTube', 0xf3f1ea, 20);
+    reg('emTubeFlicker', 0xf3f1ea, 20, GROUP.FLICKER_EXT);
     reg('emTroffer', 0xffe4c2, 9, GROUP.STORE);
     reg('emTrofferFlicker', 0xf0f4ff, 9, GROUP.FLICKER_INT);
     reg('emBulbWarm', 0xffb46a, 70);

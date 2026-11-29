@@ -21,7 +21,7 @@ export class Pipeline {
     // Look: crisp near field, fog that only builds with distance (street lights fading down the
     // highway), deep blacks, restrained lens effects. Values are scene-linear HDR.
     this.params = {
-      fogDensity: 0.016, fogHeight: 10, fogStart: 26, dustDensity: 0.0012,
+      fogDensity: 0.016, fogHeight: 10, fogStart: 26, fogEast: 1.6, dustDensity: 0.0012,
       fogColor: new THREE.Color(0.0074, 0.0070, 0.0076), fogColorHigh: new THREE.Color(0.0060, 0.0057, 0.0064),
       bloomStrength: 0.045, bloomRadius: 1.0,
       sharpen: 0.55, contrast: 1.1, shoulder: 0.2,
@@ -70,7 +70,7 @@ export class Pipeline {
         ...depthU(), ...box,
         tColor: { value: null }, tDepth: { value: null }, tVol: { value: null }, uVolTexel: { value: new THREE.Vector2() },
         uCamPos: { value: new THREE.Vector3() }, uFogDensity: { value: 0 }, uFogHeight: { value: 10 }, uFogStart: { value: 15 }, uDustDensity: { value: 0 },
-        uFogColor: { value: new THREE.Vector3() }, uFogColorHigh: { value: new THREE.Vector3() }, uLightning: { value: 0 },
+        uFogColor: { value: new THREE.Vector3() }, uFogColorHigh: { value: new THREE.Vector3() }, uFogEast: { value: 0 }, uLightning: { value: 0 },
       },
       fragmentShader: SH.COMPOSITE,
     }));
@@ -297,6 +297,7 @@ export class Pipeline {
     C.uFogDensity.value = P.fogDensity; C.uFogHeight.value = P.fogHeight; C.uFogStart.value = P.fogStart; C.uDustDensity.value = P.dustDensity;
     C.uFogColor.value.set(P.fogColor.r, P.fogColor.g, P.fogColor.b);
     C.uFogColorHigh.value.set(P.fogColorHigh.r, P.fogColorHigh.g, P.fogColorHigh.b);
+    C.uFogEast.value = P.fogEast;
     C.uLightning.value = P.lightning;
     this.comp.render(R, this.rts.comp);
 

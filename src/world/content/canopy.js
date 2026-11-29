@@ -105,11 +105,11 @@ export function buildCanopy(ctx) {
     if (state === 'dead') continue;
     // up-spill from the open channel lighting the slab around the fixture
     // bare tubes throw as much light up as down: a bright wash on the slab around each fixture
-    ctx.light({ kind: 'tube', a: [fx, y - 0.05, fz - 0.55], b: [fx, y - 0.05, fz + 0.55], color: 0xe4eeff, intensity: 7.5, group: state === 'flicker' ? GROUP.FLICKER_EXT : -1, axis: [0, 1, 0], lambert: 0.35, cone: [-0.25, 0.1], range: 9, soft: 0.65 });
+    ctx.light({ kind: 'tube', a: [fx, y - 0.05, fz - 0.55], b: [fx, y - 0.05, fz + 0.55], color: 0xf2efe4, intensity: 7.5, group: state === 'flicker' ? GROUP.FLICKER_EXT : -1, axis: [0, 1, 0], lambert: 0.35, cone: [-0.25, 0.1], range: 9, soft: 0.65 });
     ctx.light({
-      kind: 'tube', a: [fx, y - 0.04, fz - 0.6], b: [fx, y - 0.04, fz + 0.6], color: 0xe4eeff, intensity: 24,
+      kind: 'tube', a: [fx, y - 0.04, fz - 0.6], b: [fx, y - 0.04, fz + 0.6], color: 0xf2efe4, intensity: 24,
       group: state === 'flicker' ? GROUP.FLICKER_EXT : -1, lambert: 0.3, cone: [-0.6, -0.05], range: 20, soft: 0.3,
-      glow: { power: 0.7, exterior: true, down: 0.35, color: 0xdfe8ff },
+      glow: { power: 0.7, exterior: true, down: 0.35, color: 0xeeebe2 },
     });
   }
   // fill: light bounced from the lit concrete back onto the canopy underside, pumps and the
