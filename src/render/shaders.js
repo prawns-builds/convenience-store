@@ -246,8 +246,9 @@ void main() {
   // normal from the neighbour pair with the smaller depth step (clean silhouettes)
   vec3 pr = vposT(t0 + vec2(1.0, 0.0)), pl = vposT(t0 - vec2(1.0, 0.0));
   vec3 pu = vposT(t0 + vec2(0.0, 1.0)), pd = vposT(t0 - vec2(0.0, 1.0));
-  vec3 dx = abs(pr.z - P.z) < abs(P.z - pl.z) ? pr - P : P - pl;
-  vec3 dy = abs(pu.z - P.z) < abs(P.z - pd.z) ? pu - P : P - pd;
+  // (at the left / bottom screen edge the backward neighbour is clamped onto P itself)
+  vec3 dx = (abs(pr.z - P.z) < abs(P.z - pl.z) || t0.x < 1.0) ? pr - P : P - pl;
+  vec3 dy = (abs(pu.z - P.z) < abs(P.z - pd.z) || t0.y < 1.0) ? pu - P : P - pd;
   vec3 N = normalize(cross(dx, dy));
   // 4x4 ordered rotation, cancelled by the composite's 4x4 filter
   float bayer = mod(pix.x, 4.0) * 4.0 + mod(pix.y, 4.0);
