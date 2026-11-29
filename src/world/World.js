@@ -139,7 +139,7 @@ export class World {
     this.sky = buildSky(ctx);
 
     const parts = ctx.b.finalize();
-    const packInfo = packAtlasAuto(parts, q.lmSize, { pad: 2, densityScale: q.lmDensity ?? 1, square: !!q.texDetail });
+    const packInfo = packAtlasAuto(parts, q.lmSize, { pad: 2, densityScale: q.lmDensity ?? 1 });
     const atlasW = packInfo.width, atlasH = packInfo.height;
     this.packInfo = packInfo;
     console.log('[world] parts', parts.length, 'atlas', atlasW, atlasH, packInfo, 'geometry', ((performance.now() - tg0) / 1000).toFixed(2), 's');

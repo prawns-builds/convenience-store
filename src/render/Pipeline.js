@@ -361,7 +361,12 @@ export class Pipeline {
     F.uFlash.value = P.flash; F.uGlitch.value = P.glitch; F.uFade.value = P.fade;
     F.uSrcTexel.value.set(1 / this.w, 1 / this.h);
     F.uSS.value = this.h / Math.max(1, R.domElement.height);
-    if (P.debugRaw) {
+    if (P.debugAO && this.rts.ao) {
+      // debug: show the raw ambient-occlusion buffer
+      if (!this.aoView) this.aoView = new FSPass(fsMaterial({ uniforms: { tSrc: { value: null } }, fragmentShader: 'uniform sampler2D tSrc; varying vec2 vUv; void main(){ gl_FragColor = vec4(vec3(texture2D(tSrc, vUv).r), 1.0); }' }));
+      this.aoView.uniforms.tSrc.value = this.rts.ao.texture;
+      this.aoView.render(R, null);
+    } else if (P.debugRaw) {
       if (!this.copyPass) this.copyPass = new FSPass(fsMaterial({ uniforms: { tSrc: { value: null } }, fragmentShader: 'uniform sampler2D tSrc; varying vec2 vUv; void main(){ vec3 c = texture2D(tSrc, vUv).rgb; gl_FragColor = vec4(pow(clamp(c,0.0,1.0), vec3(1.0/2.2)), 1.0); }' }));
       this.copyPass.uniforms.tSrc.value = this.rts.main.texture;
       this.copyPass.render(R, null);

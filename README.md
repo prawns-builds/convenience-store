@@ -41,7 +41,7 @@ The quality setting is on the title screen (AUTO / LOW / MEDIUM / HIGH / ULTRA /
 - Every frame is rendered at **3840×2160 or more**. On a smaller display it is supersampled and area-filtered down. On a larger one it renders natively, up to 8K. Dynamic resolution never drops below 4K.
 - The asphalt, concrete, block wall and floor tiles are generated at **4096²**, and the other surfaces at 2048². Normal strength is rescaled so slopes match the tuned look while finer detail resolves.
 - Signage, posters and product labels are drawn at **2× resolution**, with 16× anisotropic filtering.
-- The lightmap atlas goes up to 4096², with a denser texel layout, 48 bake samples and 96 sky directions. The flashlight shadow map is 4096 and reflections are full resolution.
+- The lightmap is denser (4096×2048 atlas at 1.8× the texel density of HIGH), with 48 bake samples and 96 sky directions. The flashlight shadow map is 4096 and reflections are full resolution.
 - **Screen-space ambient occlusion** adds contact shadows in creases, under shelves and along wall seams. ULTRA has it too.
 - The lens is cleaner, with less chromatic aberration, grain and barrel distortion.
 
