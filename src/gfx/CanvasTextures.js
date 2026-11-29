@@ -5,6 +5,11 @@ import * as THREE from 'three';
 const cache = new Map();
 let maxAniso = 8;
 export function setCanvasAniso(a) { maxAniso = a; }
+// Supersampling factor for signage / labels: designs draw in their logical size and the canvas
+// is allocated at canvasScale x that (the 2D context is pre-scaled), so text and edges stay
+// sharp at UHD resolutions.
+let canvasScale = 1;
+export function setCanvasScale(s) { canvasScale = Math.max(1, s || 1); }
 
 // --------------------------------------------------------------- tiny deterministic noise
 function mulberry(seed) { return () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
@@ -24,7 +29,9 @@ const N1 = valueNoise2(1337), N2 = valueNoise2(4242);
 function fbm(x, y, oct = 4) { let s = 0, a = 0.5, f = 1, n = 0; for (let i = 0; i < oct; i++) { s += a * N1(x * f, y * f); n += a; a *= 0.5; f *= 2; } return s / n; }
 
 // Weather an existing canvas: dirt, fade, rust spots, scratches, edge grime
-function weather(ctx, w, h, { dirt = 0.35, rust = 0.25, fade = 0.15, scratches = 20, seed = 1, edge = 0.5, rustColor = [92, 48, 22] } = {}) {
+function weather(ctx, lw, lh, { dirt = 0.35, rust = 0.25, fade = 0.15, scratches = 20, seed = 1, edge = 0.5, rustColor = [92, 48, 22] } = {}) {
+  // pixel pass at the canvas' real (possibly supersampled) size; scratches in logical units
+  const w = ctx.canvas.width, h = ctx.canvas.height;
   const img = ctx.getImageData(0, 0, w, h);
   const d = img.data;
   const sx = 6 / w * (1 + (seed % 5) * 0.2), sy = 6 / h;
@@ -60,9 +67,9 @@ function weather(ctx, w, h, { dirt = 0.35, rust = 0.25, fade = 0.15, scratches =
     ctx.strokeStyle = `rgba(${200 + rnd() * 40},${190 + rnd() * 40},${170 + rnd() * 40},${0.15 + rnd() * 0.25})`;
     ctx.lineWidth = 0.5 + rnd() * 1.2;
     ctx.beginPath();
-    const x0 = rnd() * w, y0 = rnd() * h;
+    const x0 = rnd() * lw, y0 = rnd() * lh;
     ctx.moveTo(x0, y0);
-    ctx.lineTo(x0 + (rnd() - 0.5) * w * 0.3, y0 + (rnd() - 0.5) * h * 0.2);
+    ctx.lineTo(x0 + (rnd() - 0.5) * lw * 0.3, y0 + (rnd() - 0.5) * lh * 0.2);
     ctx.stroke();
   }
   ctx.restore();
@@ -360,9 +367,11 @@ export function signTexture(name, opts = {}) {
   const key = name + JSON.stringify(opts);
   if (cache.has(key)) return cache.get(key);
   const [w, h] = SIZES[name] ?? [256, 256];
-  const c = makeCanvas(w, h);
+  const sc = name === 'screenStatic' ? 1 : canvasScale; // raw per-pixel noise stays 1:1
+  const c = makeCanvas(w * sc, h * sc);
   const x = c.getContext('2d', { willReadFrequently: true });
-  DESIGNS[name](c, x, opts);
+  x.scale(sc, sc);
+  DESIGNS[name]({ width: w, height: h }, x, opts);
   const t = toTex(c);
   t.userData.canvas = c;
   cache.set(key, t);
@@ -374,8 +383,9 @@ export function signTexture(name, opts = {}) {
 export function productAtlas() {
   if (cache.has('__products')) return cache.get('__products');
   const W = 1024, H = 1024, N = 8;
-  const c = makeCanvas(W, H);
+  const c = makeCanvas(W * canvasScale, H * canvasScale);
   const x = c.getContext('2d');
+  x.scale(canvasScale, canvasScale);
   const rnd = mulberry(777);
   const brands = ['CRUNCHOS', 'ZAPP', 'KRISP', 'NITRO', 'BOLT', 'FIZZ', 'MOONPIE', 'TWISTER', 'SALTY', 'GOLDEN', 'RIDGE', 'TANGO', 'HUSK', 'COLA', 'ROOT', 'LEMON', 'OATY', 'CHOCO', 'NUTZ', 'RAZZ', 'POPS', 'JERKY', 'BEEF', 'MINT'];
   const hues = [0, 12, 25, 40, 55, 120, 160, 200, 220, 260, 290, 330];

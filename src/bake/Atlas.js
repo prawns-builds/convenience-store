@@ -4,7 +4,7 @@ import * as THREE from 'three';
 // Texel density is scaled down globally until everything fits.
 // Choose the smallest atlas (power-of-two, up to maxSize) that fits at the requested density.
 export function packAtlasAuto(parts, maxSize, opts = {}) {
-  const sizes = [[512, 512], [1024, 512], [1024, 1024], [2048, 1024], [2048, 2048], [4096, 2048]].filter(([w, h]) => w <= maxSize && h <= maxSize);
+  const sizes = [[512, 512], [1024, 512], [1024, 1024], [2048, 1024], [2048, 2048], [4096, 2048], ...(opts.square ? [[4096, 4096]] : [])].filter(([w, h]) => w <= maxSize && h <= maxSize);
   for (const [w, h] of sizes) {
     const r = packAtlas(parts, w, h, { ...opts, noShrink: true });
     if (r) return { ...r, width: w, height: h };

@@ -215,6 +215,54 @@ void main() {
 }
 `;
 
+// ------------------------------------------------------------------------------- ambient occlusion (half res)
+// Screen-space AO (Alchemy-style estimator) on the main depth buffer: contact shadows in creases,
+// under shelves, along wall/floor seams and below props. The bake is direct-only, so this adds the
+// grounding a bounce solution would give. A 4x4 rotation pattern is cancelled by the 4x4
+// depth-aware filter in the composite.
+export const SSAO = /* glsl */ `
+precision highp float;
+${DEPTH_UTILS}
+uniform sampler2D tDepth;
+uniform vec2 uFullTexel;   // full-res depth texel
+uniform float uRadius;     // world radius (m)
+uniform float uProjScale;  // pixels per metre at 1 m depth (half-res)
+uniform vec2 uHalfRes;
+varying vec2 vUv;
+vec3 vpos(vec2 uv) { return viewPosFromDepth(uv, texture2D(tDepth, uv).r); }
+void main() {
+  float d = texture2D(tDepth, vUv).r;
+  if (d >= 0.99999) { gl_FragColor = vec4(1.0); return; }
+  vec3 P = viewPosFromDepth(vUv, d);
+  // normal from the neighbour pair with the smaller depth step (clean silhouettes)
+  vec3 pr = vpos(vUv + vec2(uFullTexel.x, 0.0)), pl = vpos(vUv - vec2(uFullTexel.x, 0.0));
+  vec3 pu = vpos(vUv + vec2(0.0, uFullTexel.y)), pd = vpos(vUv - vec2(0.0, uFullTexel.y));
+  vec3 dx = abs(pr.z - P.z) < abs(P.z - pl.z) ? pr - P : P - pl;
+  vec3 dy = abs(pu.z - P.z) < abs(P.z - pd.z) ? pu - P : P - pd;
+  vec3 N = normalize(cross(dx, dy));
+  // 4x4 ordered rotation
+  vec2 pix = floor(vUv * uHalfRes);
+  float bayer = mod(pix.x, 4.0) * 4.0 + mod(pix.y, 4.0);
+  float ang = bayer * (6.2831853 / 16.0);
+  float rPix = clamp(uRadius * uProjScale / max(-P.z, 0.1), 3.0, 90.0);
+  const int N_S = 12;
+  float occ = 0.0;
+  float bias = 0.0015 * -P.z;
+  for (int i = 0; i < N_S; i++) {
+    float t = (float(i) + 0.5) / float(N_S);
+    float a = ang + float(i) * 2.39996323; // golden angle spiral
+    vec2 off = vec2(cos(a), sin(a)) * t * rPix / uHalfRes;
+    vec3 S = vpos(vUv + off);
+    vec3 v = S - P;
+    float vv = dot(v, v);
+    float fall = max(0.0, 1.0 - vv / (uRadius * uRadius));
+    occ += max(0.0, dot(v, N) - bias) / (vv + 0.01 * uRadius) * fall;
+  }
+  float ao = clamp(1.0 - occ * (2.0 * uRadius / float(N_S)), 0.0, 1.0);
+  gl_FragColor = vec4(ao, 1.0, 1.0, 1.0);
+}
+`;
+
 // ------------------------------------------------------------------------------- fog composite (full res)
 export const COMPOSITE = /* glsl */ `
 precision highp float;
@@ -234,7 +282,26 @@ uniform float uFogEast;
 uniform vec3 uBoxMin;
 uniform vec3 uBoxMax;
 uniform float uLightning;
+uniform sampler2D tAO;
+uniform vec2 uAOTexel;
+uniform float uAOStrength;
 varying vec2 vUv;
+
+// depth-aware 4x4 upsample of the half-res AO (also cancels its 4x4 rotation pattern)
+float sampleAO(float zc) {
+  float s = 0.0, ws = 0.0;
+  // the 4x4 block of half-res texel centres around this pixel (exact texels, no bilinear bleed)
+  vec2 base = (floor(vUv / uAOTexel - 0.5) - 0.5) * uAOTexel;
+  for (int y = 0; y < 4; y++)
+  for (int x = 0; x < 4; x++) {
+    vec2 uv = base + vec2(float(x), float(y)) * uAOTexel;
+    float z = viewPosFromDepth(uv, texture2D(tDepth, uv).r).z;
+    float w = exp(-abs(z - zc) / (0.04 * abs(zc) + 0.02) * 2.0) + 1e-4;
+    s += texture2D(tAO, uv).r * w;
+    ws += w;
+  }
+  return s / ws;
+}
 
 vec2 boxIntersect(vec3 ro, vec3 rd, vec3 bmin, vec3 bmax) {
   vec3 inv = 1.0 / rd;
@@ -263,6 +330,10 @@ void main() {
   rd /= tMax;
   bool sky = d >= 0.99999;
   if (sky) tMax = 600.0;
+  if (uAOStrength > 0.0 && !sky) {
+    float ao = sampleAO(vp.z);
+    col *= mix(1.0, ao, uAOStrength);
+  }
   vec2 bi = boxIntersect(uCamPos, rd, uBoxMin, uBoxMax);
   float tin = clamp(bi.x, 0.0, tMax), tout = clamp(bi.y, 0.0, tMax);
   // exterior fog only starts beyond uFogStart (clear air near the camera)
@@ -362,6 +433,8 @@ uniform mat4 uViewProj;
 uniform float uFlash;      // white flash (lightning overexposure)
 uniform float uGlitch;     // signal glitch strength
 uniform float uFade;       // fade to black
+uniform vec2 uSrcTexel;    // internal-resolution texel
+uniform float uSS;         // internal / output pixel ratio (>1 = supersampled)
 varying vec2 vUv;
 
 float hash12(vec2 p) { vec3 p3 = fract(vec3(p.xyx) * .1031); p3 += dot(p3, p3.yzx + 33.33); return fract((p3.x + p3.y) * p3.z); }
@@ -407,7 +480,14 @@ vec2 distort(vec2 uv, float k) {
 }
 
 vec3 sampleScene(vec2 uv) {
-  vec3 c = texture2D(tColor, uv).rgb;
+  vec3 c;
+  if (uSS > 1.3) {
+    // supersampled: area-filter the output pixel's footprint (4 bilinear taps cover ~2x2 output
+    // quadrants each) instead of point-sampling it, so 4K+ detail resolves without aliasing
+    vec2 o = uSrcTexel * uSS * 0.25;
+    c = (texture2D(tColor, uv + vec2(-o.x, -o.y)).rgb + texture2D(tColor, uv + vec2(o.x, -o.y)).rgb
+       + texture2D(tColor, uv + vec2(-o.x, o.y)).rgb + texture2D(tColor, uv + vec2(o.x, o.y)).rgb) * 0.25;
+  } else c = texture2D(tColor, uv).rgb;
   vec3 b = texture2D(tBloom, uv).rgb;
   return mix(c, b, uBloomStrength);
 }
@@ -433,7 +513,7 @@ void main() {
   // contrast-adaptive sharpening in log-luminance (HDR safe): restores the detail lost to the
   // lens resample and keeps the image crisp at native resolution
   if (uSharpen > 0.0) {
-    vec2 tx = 1.0 / uResolution;
+    vec2 tx = uSrcTexel * max(uSS, 1.0); // one output pixel
     float lc = lumaOf(texture2D(tColor, uvG).rgb);
     float ln = lumaOf(texture2D(tColor, uvG + vec2(0.0, tx.y)).rgb);
     float ls = lumaOf(texture2D(tColor, uvG - vec2(0.0, tx.y)).rgb);

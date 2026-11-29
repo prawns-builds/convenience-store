@@ -92,15 +92,24 @@ export class World {
     this._t0 = performance.now();
     progress(0.02, 'GENERATING SURFACES');
     await nextFrame();
-    const gen = new TextureGen(R);
+    const gen = new TextureGen(R, { aniso: q.aniso });
     const ts = q.texSize;
+    // the surfaces that fill most of the frame get the full size; the rest get texDetail
+    const hero = new Set(['asphalt', 'concrete', ...(q.texDetail ? ['stucco', 'vct'] : [])]);
+    const rest = q.texDetail ?? Math.min(ts, 1024);
+    const up = q.texDetail ? 2 : 1;
     const tex = {};
     const surfs = [SURF.ASPHALT, SURF.CONCRETE, SURF.STUCCO, SURF.PLASTER, SURF.VCT, SURF.CEILING, SURF.METAL, SURF.WOOD, SURF.GROUNDCOVER];
-    const items = surfs.map((d) => ({ surface: d, size: d.name === 'asphalt' || d.name === 'concrete' ? ts : Math.min(ts, 1024) }));
+    // looks were tuned on HIGH (2048 asphalt/concrete, 1024 the rest)
+    const tuned = (d) => (d.name === 'asphalt' || d.name === 'concrete' ? 2048 : 1024);
+    const items = surfs.map((d) => {
+      const size = hero.has(d.name) ? ts : rest;
+      return { surface: d, size, normalScale: q.texDetail ? size / tuned(d) : 1 };
+    });
     items.push({ raw: SURF.NOISE_RAW, size: 512, opts: { mipmaps: true } });
-    items.push({ raw: SURF.CLOUDS_RAW, size: 1024, opts: { mipmaps: true } });
-    items.push({ raw: SURF.LEAVES_RAW, size: 512, opts: { mipmaps: true, wrap: THREE.ClampToEdgeWrapping } });
-    items.push({ raw: SURF.GRASS_RAW, size: 256, opts: { mipmaps: true, wrap: THREE.ClampToEdgeWrapping } });
+    items.push({ raw: SURF.CLOUDS_RAW, size: 1024 * up, opts: { mipmaps: true } });
+    items.push({ raw: SURF.LEAVES_RAW, size: 512 * up, opts: { mipmaps: true, wrap: THREE.ClampToEdgeWrapping } });
+    items.push({ raw: SURF.GRASS_RAW, size: 256 * up, opts: { mipmaps: true, wrap: THREE.ClampToEdgeWrapping } });
     const res = await gen.batch(items, (f) => progress(0.02 + 0.1 * f, 'GENERATING SURFACES'));
     surfs.forEach((d, i) => { tex[d.name] = res[i]; });
     [tex.noise, tex.clouds, tex.leaves, tex.grass] = res.slice(surfs.length);
@@ -130,7 +139,7 @@ export class World {
     this.sky = buildSky(ctx);
 
     const parts = ctx.b.finalize();
-    const packInfo = packAtlasAuto(parts, q.lmSize, { pad: 2, densityScale: q.lmDensity ?? 1 });
+    const packInfo = packAtlasAuto(parts, q.lmSize, { pad: 2, densityScale: q.lmDensity ?? 1, square: !!q.texDetail });
     const atlasW = packInfo.width, atlasH = packInfo.height;
     this.packInfo = packInfo;
     console.log('[world] parts', parts.length, 'atlas', atlasW, atlasH, packInfo, 'geometry', ((performance.now() - tg0) / 1000).toFixed(2), 's');

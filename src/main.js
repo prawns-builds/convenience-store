@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import { detectQuality, resolveQuality, renderPixelRatio } from './config.js';
-import { setCanvasAniso } from './gfx/CanvasTextures.js';
+import { detectQuality, resolveQuality, renderPixelRatio, outputPixelRatio } from './config.js';
+import { setCanvasAniso, setCanvasScale } from './gfx/CanvasTextures.js';
 import { G } from './gfx/Materials.js';
 import { World } from './world/World.js';
 import { Pipeline } from './render/Pipeline.js';
@@ -35,12 +35,16 @@ async function start() {
     set(k, v) { try { localStorage.setItem(k, v); } catch (e) { /* sandboxed */ } },
   };
   const hashQ = (location.hash || '').replace('#', '');
-  const stored = params.get('q') ?? (['low', 'medium', 'high', 'ultra', 'auto'].includes(hashQ) ? hashQ : null) ?? store.get('ns-quality') ?? 'auto';
-  qSel.value = ['auto', 'low', 'medium', 'high', 'ultra'].includes(stored) ? stored : 'auto';
+  const stored = params.get('q') ?? (['low', 'medium', 'high', 'ultra', 'uhd', 'auto'].includes(hashQ) ? hashQ : null) ?? store.get('ns-quality') ?? 'auto';
+  qSel.value = ['auto', 'low', 'medium', 'high', 'ultra', 'uhd'].includes(stored) ? stored : 'auto';
   const qName = stored === 'auto' || !stored ? detectQuality(renderer) : stored;
   const q = resolveQuality(qName === 'auto' ? 'high' : qName);
   if (params.has('scale')) q.scale = Number(params.get('scale'));
   if (params.has('samples')) q.bakeSamples = Number(params.get('samples')); // debug: bake sample count
+  // debug: override numeric preset fields, e.g. ?set=ao:1,minPixels:2000000,canvasScale:2
+  if (params.has('set')) for (const kv of params.get('set').split(',')) { const [k, v] = kv.split(':'); if (k && v !== undefined) q[k] = Number(v); }
+  setCanvasAniso(Math.min(q.aniso ?? 8, renderer.capabilities.getMaxAnisotropy()));
+  setCanvasScale(q.canvasScale ?? 1);
   qSel.addEventListener('change', () => {
     store.set('ns-quality', qSel.value);
     try { location.hash = qSel.value; } catch (e) { /* ignore */ }
@@ -52,7 +56,8 @@ async function start() {
   const btn = document.getElementById('ov-start');
   const progress = (p, s) => { bar.style.width = `${Math.round(p * 100)}%`; if (s) status.textContent = s + '…'; };
 
-  renderer.setPixelRatio(1);
+  // the canvas back buffer matches the display's physical pixels (no browser upscale)
+  renderer.setPixelRatio(outputPixelRatio(q));
   renderer.setSize(innerWidth, innerHeight, false);
 
   const world = new World(renderer, q);
@@ -85,6 +90,7 @@ async function start() {
 
   const resize = () => {
     const w = innerWidth, h = innerHeight;
+    renderer.setPixelRatio(outputPixelRatio(q));
     renderer.setSize(w, h, false);
     const aspect = w / h;
     // horizontal FOV ~100deg on wide screens (bodycam), clamp vertical

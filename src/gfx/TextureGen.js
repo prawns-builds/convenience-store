@@ -10,9 +10,9 @@ import { NOISE_GLSL, COMMON_GLSL } from './glsl/noise.js';
 //   albedo  (sRGB RGB + linear roughness in A)
 //   normal  (tangent-space normal RGB + "extra" in A)
 export class TextureGen {
-  constructor(renderer) {
+  constructor(renderer, { aniso = 8 } = {}) {
     this.renderer = renderer;
-    this.maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    this.maxAniso = Math.min(aniso, renderer.capabilities.getMaxAnisotropy());
   }
 
   _material(body, mode, normalStrength) {
@@ -76,7 +76,9 @@ export class TextureGen {
     const mats = [];
     for (const it of items) {
       if (it.surface) {
-        const ns = it.surface.normalStrength ?? 1;
+        // the normal is a per-texel height difference: normalScale keeps the slopes the same
+        // when a surface is generated at a higher resolution than it was tuned at
+        const ns = (it.surface.normalStrength ?? 1) * (it.normalScale ?? 1);
         it.mA = this._material(it.surface.glsl, 0, ns);
         it.mN = this._material(it.surface.glsl, 1, ns);
         mats.push(it.mA, it.mN);

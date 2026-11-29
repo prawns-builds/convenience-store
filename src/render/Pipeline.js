@@ -32,6 +32,9 @@ export class Pipeline {
       key: 0.025, minExp: 0.4, maxExp: 2.4, adapt: 1.0,
       flash: 0, glitch: 0, fade: 0, lightning: 0, glowGain: 3.2,
     };
+    if (q.post) Object.assign(this.params, q.post); // per-preset lens overrides (UHD: cleaner glass)
+    this.aoStrength = q.ao ? 0.55 * q.ao : 0;
+    this.aoRadius = 0.45;
     this.glows = [];
     this.flashlight = null;
     this._v0 = new THREE.Vector3(); this._v1 = new THREE.Vector3(); this._v2 = new THREE.Vector3(); this._v3 = new THREE.Vector3();
@@ -65,9 +68,17 @@ export class Pipeline {
       defines: { VOL_STEPS: this.q.volSteps },
       fragmentShader: SH.VOLUMETRIC,
     }));
+    this.ssao = new FSPass(fsMaterial({
+      uniforms: {
+        ...depthU(), tDepth: { value: null }, uFullTexel: { value: new THREE.Vector2() },
+        uRadius: { value: 0.45 }, uProjScale: { value: 500 }, uHalfRes: { value: new THREE.Vector2() },
+      },
+      fragmentShader: SH.SSAO,
+    }));
     this.comp = new FSPass(fsMaterial({
       uniforms: {
         ...depthU(), ...box,
+        tAO: { value: null }, uAOTexel: { value: new THREE.Vector2() }, uAOStrength: { value: 0 },
         tColor: { value: null }, tDepth: { value: null }, tVol: { value: null }, uVolTexel: { value: new THREE.Vector2() },
         uCamPos: { value: new THREE.Vector3() }, uFogDensity: { value: 0 }, uFogHeight: { value: 10 }, uFogStart: { value: 15 }, uDustDensity: { value: 0 },
         uFogColor: { value: new THREE.Vector3() }, uFogColorHigh: { value: new THREE.Vector3() }, uFogEast: { value: 0 }, uLightning: { value: 0 },
@@ -91,6 +102,7 @@ export class Pipeline {
         uLift: { value: new THREE.Vector3() }, uGain: { value: new THREE.Vector3(1, 1, 1) },
         uMotionBlur: { value: 0 }, uPrevViewProj: { value: new THREE.Matrix4() }, uViewProj: { value: new THREE.Matrix4() },
         uFlash: { value: 0 }, uGlitch: { value: 0 }, uFade: { value: 0 },
+        uSrcTexel: { value: new THREE.Vector2() }, uSS: { value: 1 },
       },
       fragmentShader: SH.FINAL,
     }));
@@ -102,7 +114,7 @@ export class Pipeline {
 
   // Compile every post-processing program in parallel during loading.
   async precompile() {
-    const passes = [this.down13, this.blurDir, this.upTent, this.vol, this.comp, this.expo, this.final];
+    const passes = [this.down13, this.blurDir, this.upTent, this.vol, this.ssao, this.comp, this.expo, this.final];
     const scene = new THREE.Scene();
     for (const p of passes) scene.add(p.mesh);
     try { if (this.r.compileAsync) await this.r.compileAsync(scene, new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1)); } catch (e) { /* lazy compile */ }
@@ -136,7 +148,8 @@ export class Pipeline {
       bw = Math.max(2, bw >> 1); bh = Math.max(2, bh >> 1);
       bloom.push(makeRT(bw, bh, { type: THREE.HalfFloatType }));
     }
-    this.rts = { main, comp, refl0, refl1, refl1b, refl2, refl2b, vol, bloom, depthTex };
+    const ao = this.aoStrength > 0 ? makeRT(Math.max(8, w >> 1), Math.max(8, h >> 1), { type: THREE.HalfFloatType }) : null;
+    this.rts = { main, comp, refl0, refl1, refl1b, refl2, refl2b, vol, bloom, depthTex, ao };
     G.uRefl0.value = refl0.texture; G.uRefl1.value = refl1.texture; G.uRefl2.value = refl2.texture;
     G.uResolution.value.set(w, h);
     this.final.uniforms.uResolution.value.set(w, h);
@@ -288,8 +301,24 @@ export class Pipeline {
     }
     this.vol.render(R, this.rts.vol);
 
-    // composite
+    // ambient occlusion (half res)
     const C = this.comp.uniforms;
+    if (this.rts.ao) {
+      const A = this.ssao.uniforms;
+      A.uProjInv.value.copy(projInv); A.uViewInv.value.copy(viewInv);
+      A.tDepth.value = this.rts.depthTex;
+      A.uFullTexel.value.set(1 / this.w, 1 / this.h);
+      A.uHalfRes.value.set(this.rts.ao.width, this.rts.ao.height);
+      A.uRadius.value = this.aoRadius;
+      // half-res pixels per metre at 1 m: (h/2) / (2 tan(fov/2))
+      A.uProjScale.value = this.rts.ao.height / (2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) * 0.5));
+      this.ssao.render(R, this.rts.ao);
+      C.tAO.value = this.rts.ao.texture;
+      C.uAOTexel.value.set(1 / this.rts.ao.width, 1 / this.rts.ao.height);
+      C.uAOStrength.value = this.aoStrength;
+    } else C.uAOStrength.value = 0;
+
+    // composite
     C.uProjInv.value.copy(projInv); C.uViewInv.value.copy(viewInv);
     C.tColor.value = this.rts.main.texture; C.tDepth.value = this.rts.depthTex; C.tVol.value = this.rts.vol.texture;
     C.uVolTexel.value.set(1 / this.rts.vol.width, 1 / this.rts.vol.height);
@@ -330,6 +359,8 @@ export class Pipeline {
     F.uMotionBlur.value = this.q.motionBlur ? P.motionBlur : 0;
     F.uPrevViewProj.value.copy(this.prevViewProj); F.uViewProj.value.copy(this.viewProj);
     F.uFlash.value = P.flash; F.uGlitch.value = P.glitch; F.uFade.value = P.fade;
+    F.uSrcTexel.value.set(1 / this.w, 1 / this.h);
+    F.uSS.value = this.h / Math.max(1, R.domElement.height);
     if (P.debugRaw) {
       if (!this.copyPass) this.copyPass = new FSPass(fsMaterial({ uniforms: { tSrc: { value: null } }, fragmentShader: 'uniform sampler2D tSrc; varying vec2 vUv; void main(){ vec3 c = texture2D(tSrc, vUv).rgb; gl_FragColor = vec4(pow(clamp(c,0.0,1.0), vec3(1.0/2.2)), 1.0); }' }));
       this.copyPass.uniforms.tSrc.value = this.rts.main.texture;

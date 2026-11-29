@@ -34,7 +34,20 @@ Click **BEGIN RECORDING**. The browser locks the mouse and starts the audio.
 
 On touch screens, the left half of the screen is a move stick and dragging on the right half looks around. A quick tap interacts. If the browser or an embedding frame refuses mouse capture, it falls back to left-drag to look.
 
-The quality setting is on the title screen (AUTO / LOW / MEDIUM / HIGH / ULTRA) and is saved to localStorage. AUTO picks a preset from the GPU. You can also pass `?q=high`.
+The quality setting is on the title screen (AUTO / LOW / MEDIUM / HIGH / ULTRA / 4K UHD+) and is saved to localStorage. AUTO picks a preset from the GPU. You can also pass `?q=high` (or `?q=uhd`).
+
+**4K UHD+** is the showcase tier for fast desktop GPUs:
+
+- Every frame is rendered at **3840×2160 or more**. On a smaller display it is supersampled and area-filtered down. On a larger one it renders natively, up to 8K. Dynamic resolution never drops below 4K.
+- The asphalt, concrete, block wall and floor tiles are generated at **4096²**, and the other surfaces at 2048². Normal strength is rescaled so slopes match the tuned look while finer detail resolves.
+- Signage, posters and product labels are drawn at **2× resolution**, with 16× anisotropic filtering.
+- The lightmap atlas goes up to 4096², with a denser texel layout, 48 bake samples and 96 sky directions. The flashlight shadow map is 4096 and reflections are full resolution.
+- **Screen-space ambient occlusion** adds contact shadows in creases, under shelves and along wall seams. ULTRA has it too.
+- The lens is cleaner, with less chromatic aberration, grain and barrel distortion.
+
+Expect about 3 GB of VRAM and a longer load while the textures generate and the lightmap bakes.
+
+On every preset the canvas back buffer now matches the display's physical pixels (capped per preset), so HiDPI and 4K monitors are no longer upscaled by the browser.
 
 ## What's in it
 
@@ -66,6 +79,7 @@ The pipeline is custom, built on `WebGLRenderer`.
 7. **Bodycam post**: energy-conserving HDR mip-chain bloom, auto-exposure (which drives the HUD's ISO readout), AgX tone mapping with a contrast look, split-tone grade, contrast-adaptive sharpening (in log luminance, HDR safe), restrained barrel distortion and chromatic aberration, vignette and a light sensor grain. Camera motion blur is available but off by default.
 8. **Box-projected reflection probes** (PMREM), captured after the bake.
 9. **Procedural WebAudio**: rain that muffles indoors, drumming on the metal canopy, HRTF-positioned fluorescent buzz that follows the flicker, and cooler hum. Also surface-aware footsteps, the door chime, thunder, the phone bell and radio static. The HUD's L/R meters are driven by the real mix.
+10. **Screen-space ambient occlusion** (ULTRA and 4K UHD+): half-res, 12-tap spiral estimator on the main depth buffer with depth-aware 4×4 upsampling, applied before fog so distant geometry isn't darkened through the haze.
 
 ### Performance design
 
@@ -96,4 +110,4 @@ src/
   ui/                   HUD + styles
 ```
 
-Debug URL parameters: `?cam=x,y,z,yawDeg,pitchDeg` (start pose), `&flash` (flashlight on), `&blackout` (start with the store already dark), `&stats`, `&q=low|medium|high|ultra`. The quality can also be set with a hash: `#low`, `#medium`, `#high` or `#ultra`.
+Debug URL parameters: `?cam=x,y,z,yawDeg,pitchDeg` (start pose), `&flash` (flashlight on), `&blackout` (start with the store already dark), `&stats`, `&q=low|medium|high|ultra|uhd`, `&set=key:value,…` (override numeric preset fields, e.g. `&set=ao:1,minPixels:2000000`). The quality can also be set with a hash: `#low`, `#medium`, `#high`, `#ultra` or `#uhd`.
