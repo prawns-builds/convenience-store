@@ -93,7 +93,12 @@ export function buildStore(ctx) {
   const { b, mats } = ctx;
   const T = S.wallT;
   const H = S.wallH;
-  const PZ = SITE.partitionZ;
+  const BX = SITE.backX;          // partition face on the sales-floor side
+  const BXm = BX - 0.075;         // split line between the sales block and the back block
+  const XF = SITE.backXf;
+  const CZ = SITE.canopy.z1;      // canopy south edge
+  // original back-room frame (the back block below is authored in it and rotated into place)
+  const PZ = 6.5, PT = 0.15, OX0 = -10, OZ1 = 15;
 
   // ------------------------------------------------------------------ floors (planar mapped, ground LM)
   mats.registerShared('floorVCT', makeFloorMaterial(ctx.tex));
@@ -101,31 +106,68 @@ export function buildStore(ctx) {
   mats.registerShared('glass', makeGlassMaterial({ opacity: 0.1 }));
   mats.registerShared('glassCooler', makeGlassMaterial({ opacity: 0.06, frost: true, color: 0xc8d8e0 }));
   const floorQuad = (mat, x0, x1, z0, z1, region) => b.quad(mat, [(x0 + x1) / 2, 0.0, (z0 + z1) / 2], [1, 0, 0], [0, 0, -1], (x1 - x0) / 2, (z1 - z0) / 2, { mode: 'ground', region, uvScale: mat === 'floorVCT' ? 1.2192 : 4 });
-  floorQuad('floorVCT', -10.02, 0.02, -7.02, PZ + 0.07, 'int');
-  floorQuad('floorConc', -6.94, 0.02, PZ + 0.07, 15.02, 'back');
-  floorQuad('floorVCT', -10.02, -6.94, PZ + 0.07, 15.02, 'back');
+  floorQuad('floorVCT', BXm, 0.02, S.z0 - 0.02, S.z1 + 0.02, 'int');
+  // back block: stockroom (concrete) + office/restroom strip along the north wall (tile)
+  const divZ = -6.94 + XF.z;
+  floorQuad('floorConc', S.x0 - 0.02, BXm, divZ, S.z1 + 0.02, 'back');
+  floorQuad('floorVCT', S.x0 - 0.02, BXm, S.z0 - 0.02, divZ, 'back');
 
-  // ------------------------------------------------------------------ exterior walls
+  // ------------------------------------------------------------------ exterior walls (sales block)
   const winOpen = SITE.windows.map(([z0, z1]) => ({ z0, z1, y0: SITE.kneeH, y1: SITE.windowTop }));
   const doorOpen = { z0: SITE.door.z0, z1: SITE.door.z1, y0: 0, y1: SITE.windowTop };
-  // front (east) wall: x in [-T, 0]
-  // storefront section sits under the canopy: darker weathered paint (reads dark in the reference)
-  wallZ(b, { x0: -T, x1: 0, z0: S.z0, z1: PZ + 0.075, y1: H, extSide: 'px', intRegion: 'int', extMat: 'stuccoDark', openings: [...winOpen, doorOpen] });
-  wallZ(b, { x0: -T, x1: 0, z0: PZ + 0.075, z1: S.z1, y1: H, extSide: 'px', intRegion: 'back', intMat: 'plasterBack' });
-  // back (west) wall
-  wallZ(b, { x0: S.x0, x1: S.x0 + T, z0: S.z0, z1: PZ + 0.075, y1: H, extSide: 'nx', intRegion: 'int', extMat: 'stuccoRear' });
-  wallZ(b, { x0: S.x0, x1: S.x0 + T, z0: PZ + 0.075, z1: S.z1, y1: H, extSide: 'nx', intRegion: 'back', intMat: 'plasterBack', extMat: 'stuccoRear' });
-  // north wall
-  wallX(b, { x0: S.x0, x1: 0, z0: S.z0, z1: S.z0 + T, y1: H, extSide: 'nz', intRegion: 'int', extMat: 'stuccoRear' });
-  // south wall (with a high small window in the stockroom)
-  wallX(b, { x0: S.x0, x1: 0, z0: S.z1 - T, z1: S.z1, y1: H, extSide: 'pz', intRegion: 'back', intMat: 'plasterBack', openings: [{ x0: -4.2, x1: -3.2, y0: 1.9, y1: 2.5 }, { x0: SITE.greenDoor.x0, x1: SITE.greenDoor.x1, y0: 0, y1: SITE.greenDoor.h }] });
-  b.quad('glass', [-3.7, 2.2, S.z1 - T / 2], [1, 0, 0], [0, 1, 0], 0.5, 0.3, { mode: 'none', region: 'back' });
+  const GD = SITE.greenDoor;
+  // front (east) wall: x in [-T, 0]. The storefront under the canopy wears darker weathered
+  // paint; the solid south end with the signs and the lamp is the pale stucco.
+  wallZ(b, { x0: -T, x1: 0, z0: S.z0, z1: CZ, y1: H, extSide: 'px', intRegion: 'int', extMat: 'stuccoDark', openings: [...winOpen, doorOpen] });
+  wallZ(b, { x0: -T, x1: 0, z0: CZ, z1: S.z1, y1: H, extSide: 'px', intRegion: 'int' });
+  // north + south walls of the sales block
+  wallX(b, { x0: BXm, x1: 0, z0: S.z0, z1: S.z0 + T, y1: H, extSide: 'nz', intRegion: 'int', extMat: 'stuccoRear' });
+  wallX(b, { x0: BXm, x1: 0, z0: S.z1 - T, z1: S.z1, y1: H, extSide: 'pz', intRegion: 'int', openings: [{ x0: GD.x0, x1: GD.x1, y0: 0, y1: GD.h }] });
+
+  // ------------------------------------------------------------------ back block (rotated original layout)
+  b.pushTRS(XF.x, 0, XF.z, XF.rot);
+  // (old front wall back section -> south wall of the back block)
+  wallZ(b, { x0: -T, x1: 0, z0: PZ + 0.075, z1: OZ1, y1: H, extSide: 'px', intRegion: 'back', intMat: 'plasterBack' });
+  // (old west wall back section -> north wall of the back block)
+  wallZ(b, { x0: OX0, x1: OX0 + T, z0: PZ + 0.075, z1: OZ1, y1: H, extSide: 'nx', intRegion: 'back', intMat: 'plasterBack', extMat: 'stuccoRear' });
+  // (old south wall -> west wall: a high stockroom window and the steel back door)
+  wallX(b, { x0: OX0, x1: 0, z0: OZ1 - T, z1: OZ1, y1: H, extSide: 'pz', intRegion: 'back', intMat: 'plasterBack', extMat: 'stuccoRear', openings: [{ x0: -4.2, x1: -3.2, y0: 1.9, y1: 2.5 }, { x0: -2.6, x1: -1.6, y0: 0, y1: 2.15 }] });
+  b.quad('glass', [-3.7, 2.2, OZ1 - T / 2], [1, 0, 0], [0, 1, 0], 0.5, 0.3, { mode: 'none', region: 'back' });
+  b.box('frame', [-2.1, 2.15 + 0.03, OZ1 + 0.02], [1.12, 0.06, 0.06], { mode: 'vtx', subdiv: 2 });
+  b.box('frame', [-2.63, 2.15 / 2, OZ1 + 0.02], [0.06, 2.15, 0.06], { mode: 'vtx', subdiv: 2 });
+  b.box('frame', [-1.57, 2.15 / 2, OZ1 + 0.02], [0.06, 2.15, 0.06], { mode: 'vtx', subdiv: 2 });
+  // sales floor / back partition with the restroom + stockroom doors
+  wallX(b, { x0: OX0 + T, x1: -T, z0: PZ, z1: PZ + PT, y1: S.ceilY, extSide: 'pz', ext: false, intMat: 'plaster', intRegion: 'int', intMat2: 'plasterBack', intRegion2: 'back', band: false,
+    openings: [{ x0: -9.25, x1: -8.35, y0: 0, y1: 2.1 }, { x0: -6.2, x1: -5.3, y0: 0, y1: 2.1 }] });
+  // restroom / office block divider
+  wallZ(b, { x0: -7.0, x1: -6.88, z0: PZ + PT, z1: OZ1 - T, y1: S.ceilY, extSide: 'px', ext: false, intMat: 'plasterBack', intRegion: 'back', band: false,
+    openings: [{ z0: 12.0, z1: 12.9, y0: 0, y1: 2.1 }] });
+  // restroom/office split
+  wallX(b, { x0: OX0 + T, x1: -7.0, z0: 10.4, z1: 10.52, y1: S.ceilY, extSide: 'pz', ext: false, intMat: 'wallTile', intRegion: 'back', intMat2: 'plasterBack', intRegion2: 'back', band: false });
+  // door trims
+  const trim = (x, z, w, axis, region) => {
+    if (axis === 'x') b.box('frame', [x + w / 2, 2.13, z], [w + 0.12, 0.06, PT + 0.04], { mode: 'vtx', subdiv: 1, region });
+    else b.box('frame', [x, 2.13, z + w / 2], [0.16, 0.06, w + 0.12], { mode: 'vtx', subdiv: 1, region });
+  };
+  trim(-9.25, PZ + PT / 2, 0.9, 'x', 'int'); trim(-6.2, PZ + PT / 2, 0.9, 'x', 'int'); trim(-6.94, 12.0, 0.9, 'z', 'back');
+  // back ceilings
+  const ceilB = (x0, x1, z0, z1) => b.quad('ceilingTile', [(x0 + x1) / 2, S.ceilY, (z0 + z1) / 2], [1, 0, 0], [0, 0, 1], (x1 - x0) / 2, (z1 - z0) / 2, { region: 'back', lm: 14 });
+  ceilB(-6.88, -T, PZ + PT, OZ1 - T);
+  ceilB(OX0 + T, -7.0, PZ + PT, 10.4);
+  ceilB(OX0 + T, -7.0, 10.52, OZ1 - T);
+  b.pop();
+  // interior doors (dynamic; authored directly in world space)
+  buildDoor(ctx, { kind: 'wood', hinge: [BX - 0.075, 0, 0.35], width: 0.9, height: 2.1, axis: 'z', swing: -1, region: 'int', name: 'restroomDoor', sign: 'restroom' });
+  buildDoor(ctx, { kind: 'wood', hinge: [BX - 0.075, 0, 4.3], width: 0.9, height: 2.1, axis: 'z', swing: -1, mirror: true, region: 'int', name: 'stockDoor', sign: 'employees' });
+  buildDoor(ctx, { kind: 'wood', hinge: [-12.0 + XF.x, 0, -6.94 + XF.z], width: 0.9, height: 2.1, axis: 'x', swing: -1, mirror: true, region: 'back', name: 'officeDoor' });
+  // steel back door (locked) on the west wall
+  buildDoor(ctx, { kind: 'steel', hinge: [-(OZ1 - 0.06) + XF.x, 0, -2.6 + XF.z], width: 1.0, height: 2.15, axis: 'z', swing: 1, region: 'ext', name: 'backDoor', mat: 'steel', locked: true });
 
   // projecting roof eave / cornice band (the strong dark line along the top of the walls in the
-  // reference). The front's storefront section sits under the canopy slab, so it's skipped there.
+  // reference). The storefront under the canopy slab is skipped.
   {
     const ch = 0.34, co = 0.32, y = H - ch / 2 - 0.02;
-    const zf0 = SITE.canopy.z1 + 0.16; // clear of the canopy fascia
+    const zf0 = CZ + 0.16; // clear of the canopy fascia
     b.box('concreteDark', [co / 2, y, (zf0 + S.z1 + co) / 2], [co, ch, S.z1 + co - zf0], { lm: 8 });
     b.box('concreteDark', [S.x0 - co / 2, y, (S.z0 + S.z1) / 2], [co, ch, S.z1 - S.z0 + 2 * co], { lm: 8 });
     b.box('concreteDark', [(S.x0 + co) / 2, y, S.z1 + co / 2], [-S.x0 + co, ch, co], { lm: 8 });
@@ -143,17 +185,20 @@ export function buildStore(ctx) {
   b.box('stuccoRear', [S.x0 / 2, (S.roofY + 0.2 + H) / 2, S.z0 + T + 0.005], [-S.x0 - 2 * T, H - S.roofY - 0.2, 0.01], { faces: ['pz'], lm: 4 });
   b.box('stuccoRear', [S.x0 / 2, (S.roofY + 0.2 + H) / 2, S.z1 - T - 0.005], [-S.x0 - 2 * T, H - S.roofY - 0.2, 0.01], { faces: ['nz'], lm: 4 });
 
-  // chimney (brick) + cap, roof vent, AC unit, antenna
-  b.box('brick', [-6.8, H + 0.8, 11.5], [0.75, 1.6 + 0.6, 0.75], { skip: ['ny'], lm: 10 });
-  b.box('metalDark', [-6.8, H + 1.95, 11.5], [0.95, 0.1, 0.95], { mode: 'vtx', subdiv: 1 });
-  b.cylinder('steel', [-6.8, H + 2.0, 11.5], 0.12, 0.35, { segments: 10, mode: 'vtx' });
-  b.box('metalWhite', [-3.2, S.roofY + 0.2 + 0.45, -2.5], [1.6, 0.9, 1.2], { mode: 'vtx', subdiv: 2 });
-  b.box('metalDark', [-3.2, S.roofY + 0.2 + 0.92, -2.5], [1.4, 0.04, 1.0], { mode: 'vtx', subdiv: 1 });
-  // antenna mast
-  b.cylinder('steel', [-8.3, S.roofY + 0.2, 13.2], 0.03, 3.6, { segments: 6, mode: 'vtx', caps: [false, true] });
+  // chimney (brick) + cap just behind the front parapet near the south-east corner (reference),
+  // roof vent, AC unit, antenna
+  const chX = -0.75, chZ = 8.0;
+  b.box('brick', [chX, H + 0.8, chZ], [0.75, 1.6 + 0.6, 0.75], { skip: ['ny'], lm: 10 });
+  b.box('metalDark', [chX, H + 1.95, chZ], [0.95, 0.1, 0.95], { mode: 'vtx', subdiv: 1 });
+  b.cylinder('steel', [chX, H + 2.0, chZ], 0.12, 0.35, { segments: 10, mode: 'vtx' });
+  b.box('metalWhite', [-7.5, S.roofY + 0.2 + 0.45, 3.5], [1.6, 0.9, 1.2], { mode: 'vtx', subdiv: 2 });
+  b.box('metalDark', [-7.5, S.roofY + 0.2 + 0.92, 3.5], [1.4, 0.04, 1.0], { mode: 'vtx', subdiv: 1 });
+  // antenna mast beside the chimney
+  const anX = -1.9, anZ = 7.2;
+  b.cylinder('steel', [anX, S.roofY + 0.2, anZ], 0.03, 3.6, { segments: 6, mode: 'vtx', caps: [false, true] });
   for (let i = 0; i < 5; i++) {
     const y = S.roofY + 2.2 + i * 0.32, len = 1.6 - i * 0.22;
-    b.pushTRS(-8.3, y, 13.2, 0.4);
+    b.pushTRS(anX, y, anZ, 0.4);
     b.box('steel', [0, 0, 0], [len, 0.018, 0.018], { mode: 'vtx', subdiv: 2 });
     b.pop();
   }
@@ -190,11 +235,9 @@ export function buildStore(ctx) {
   b.box('frame', [-0.12, SITE.windowTop / 2, D.z0 + 0.035], [0.12, SITE.windowTop, 0.07], { mode: 'vtx', subdiv: 2 });
   b.box('frame', [-0.12, SITE.windowTop / 2, D.z1 - 0.035], [0.12, SITE.windowTop, 0.07], { mode: 'vtx', subdiv: 2 });
   fz(D.z0 + 0.07, D.z1 - 0.07, SITE.door.h + 0.06, SITE.windowTop - 0.03);
-  // entrance double doors (dynamic)
-  buildDoor(ctx, { kind: 'glassDouble', hinge: [-0.12, 0, D.z0 + 0.07], width: (D.z1 - D.z0 - 0.14) / 2, height: SITE.door.h, axis: 'z', swing: 1, region: 'ext', name: 'entrance', chime: true });
-  buildDoor(ctx, { kind: 'glassDouble', hinge: [-0.12, 0, D.z1 - 0.07], width: (D.z1 - D.z0 - 0.14) / 2, height: SITE.door.h, axis: 'z', swing: 1, mirror: true, region: 'ext', name: 'entrance2', chime: true });
-  // green steel side door into stockroom
-  const GD = SITE.greenDoor;
+  // entrance: single glass door (CLOSED sign, long pull bar), hinged on the south jamb, opening out
+  buildDoor(ctx, { kind: 'glassDouble', hinge: [-0.12, 0, D.z1 - 0.07], width: D.z1 - D.z0 - 0.14, height: SITE.door.h, axis: 'z', swing: 1, mirror: true, region: 'ext', name: 'entrance', chime: true });
+  // green steel side door (south face, behind the counter)
   b.box('frame', [(GD.x0 + GD.x1) / 2, GD.h + 0.03, S.z1 + 0.02], [GD.x1 - GD.x0 + 0.12, 0.06, 0.06], { mode: 'vtx', subdiv: 2 });
   b.box('frame', [GD.x0 - 0.03, GD.h / 2, S.z1 + 0.02], [0.06, GD.h, 0.06], { mode: 'vtx', subdiv: 2 });
   b.box('frame', [GD.x1 + 0.03, GD.h / 2, S.z1 + 0.02], [0.06, GD.h, 0.06], { mode: 'vtx', subdiv: 2 });
@@ -204,21 +247,23 @@ export function buildStore(ctx) {
   b.box('headerWood', [0.18, 2.98, (SITE.windows[0][0] + SITE.windows[1][1]) / 2], [0.36, 0.42, SITE.windows[1][1] - SITE.windows[0][0] + 0.2], { lm: 12 });
   b.box('metalDark', [0.05, 3.32, (S.z0 + S.z1) / 2], [0.1, 0.08, S.z1 - S.z0], { mode: 'vtx', subdiv: 1 });
 
-  // store porch: a low dark timber eave over the storefront walkway (under the gas canopy),
-  // on slim posts, with one bare tube. The walkway is lit mostly by the shop windows.
+  // store porch: a low dark timber eave along the whole storefront walkway (under the gas canopy
+  // and on past it over the signs), on slim posts, with one bare tube. The walkway is lit mostly
+  // by the shop windows.
   {
-    const px1 = 2.3, py = 3.3, pz0 = S.z0 - 0.1, pz1 = SITE.canopy.z1 - 0.12;
+    const px1 = 2.3, py = 3.3, pz0 = S.z0 - 0.1, pz1 = S.z1 + 0.1;
     b.box('headerWood', [px1 / 2, py + 0.06, (pz0 + pz1) / 2], [px1, 0.12, pz1 - pz0], { lm: 6 });
     b.box('headerWood', [px1 - 0.03, py - 0.08, (pz0 + pz1) / 2], [0.06, 0.28, pz1 - pz0], { lm: 6 });
-    for (const pz of [-5.6, -1.2, 3.0]) {
+    for (const pz of [3.05, 6.05, 9.45]) {
       b.box('headerWood', [px1 - 0.08, py / 2, pz], [0.12, py, 0.12], { mode: 'vtx', subdiv: 3 });
       b.circleCollider([px1 - 0.08, 0, pz], 0.1, 0, 2);
     }
-    b.box('metalWhite', [1.5, py - 0.03, -2.2], [0.06, 0.035, 1.3], { mode: 'vtx', subdiv: 3 });
-    b.pushEuler(1.5, py - 0.065, -2.2, Math.PI / 2, 0, 0);
+    const tz = 4.6;
+    b.box('metalWhite', [1.5, py - 0.03, tz], [0.06, 0.035, 1.3], { mode: 'vtx', subdiv: 3 });
+    b.pushEuler(1.5, py - 0.065, tz, Math.PI / 2, 0, 0);
     b.cylinder('emTube', [0, -0.6, 0], 0.014, 1.2, { segments: 8, mode: 'none', caps: [true, true] });
     b.pop();
-    ctx.light({ kind: 'tube', a: [1.5, py - 0.09, -2.75], b: [1.5, py - 0.09, -1.65], color: 0xe4eeff, intensity: 2.5, lambert: 0.4, cone: [-0.6, -0.05], range: 12, soft: 0.25, glow: { power: 0.35, exterior: true, down: 0.3, color: 0xdfe8ff } });
+    ctx.light({ kind: 'tube', a: [1.5, py - 0.09, tz - 0.55], b: [1.5, py - 0.09, tz + 0.55], color: 0xe4eeff, intensity: 2.5, lambert: 0.4, cone: [-0.6, -0.05], range: 12, soft: 0.25, glow: { power: 0.35, exterior: true, down: 0.3, color: 0xdfe8ff } });
   }
 
   // downspouts + conduit
@@ -226,39 +271,14 @@ export function buildStore(ctx) {
     b.cylinder('metalDark', [x, 0.05, z], 0.05, H - 0.05, { segments: 8, mode: 'vtx', subdiv: 1 });
     b.box('metalDark', [x, 0.05, z], [0.16, 0.08, 0.12], { mode: 'vtx', subdiv: 1 });
   }
-  b.cylinder('steel', [0.05, 0.4, 6.95], 0.018, 3.4, { segments: 6, mode: 'vtx', subdiv: 1 });
-  b.box('steel', [0.05, 3.8, 9.5], [0.03, 0.03, 5.1], { mode: 'vtx', subdiv: 1 });
-
-  // ------------------------------------------------------------------ interior partitions
-  const PT = 0.15;
-  // sales floor / back partition (z in [PZ, PZ+PT]) with door to restroom + stockroom
-  wallX(b, { x0: S.x0 + T, x1: -T, z0: PZ, z1: PZ + PT, y1: S.ceilY, extSide: 'pz', ext: false, intMat: 'plaster', intRegion: 'int', intMat2: 'plasterBack', intRegion2: 'back', band: false,
-    openings: [{ x0: -9.25, x1: -8.35, y0: 0, y1: 2.1 }, { x0: -6.2, x1: -5.3, y0: 0, y1: 2.1 }] });
-  // restroom / office west block divider at x in [-7.0, -6.88]
-  wallZ(b, { x0: -7.0, x1: -6.88, z0: PZ + PT, z1: S.z1 - T, y1: S.ceilY, extSide: 'px', ext: false, intMat: 'plasterBack', intRegion: 'back', band: false,
-    openings: [{ z0: 12.0, z1: 12.9, y0: 0, y1: 2.1 }] });
-  // restroom/office split
-  wallX(b, { x0: S.x0 + T, x1: -7.0, z0: 10.4, z1: 10.52, y1: S.ceilY, extSide: 'pz', ext: false, intMat: 'wallTile', intRegion: 'back', intMat2: 'plasterBack', intRegion2: 'back', band: false });
-
-  // interior doors (dynamic)
-  buildDoor(ctx, { kind: 'wood', hinge: [-9.25, 0, PZ + PT / 2], width: 0.9, height: 2.1, axis: 'x', swing: 1, region: 'int', name: 'restroomDoor', sign: 'restroom' });
-  buildDoor(ctx, { kind: 'wood', hinge: [-5.3, 0, PZ + PT / 2], width: 0.9, height: 2.1, axis: 'x', swing: 1, mirror: true, region: 'int', name: 'stockDoor', sign: 'employees' });
-  buildDoor(ctx, { kind: 'wood', hinge: [-6.94, 0, 12.0], width: 0.9, height: 2.1, axis: 'z', swing: -1, region: 'back', name: 'officeDoor' });
-  // door trims
-  const trim = (x, z, w, axis, region) => {
-    if (axis === 'x') {
-      b.box('frame', [x + w / 2, 2.13, z], [w + 0.12, 0.06, PT + 0.04], { mode: 'vtx', subdiv: 1, region });
-    } else {
-      b.box('frame', [x, 2.13, z + w / 2], [0.16, 0.06, w + 0.12], { mode: 'vtx', subdiv: 1, region });
-    }
-  };
-  trim(-9.25, PZ + PT / 2, 0.9, 'x', 'int'); trim(-6.2, PZ + PT / 2, 0.9, 'x', 'int'); trim(-6.94, 12.0, 0.9, 'z', 'back');
+  b.cylinder('steel', [0.05, 0.4, 6.3], 0.018, 3.4, { segments: 6, mode: 'vtx', subdiv: 1 });
+  b.box('steel', [0.05, 3.8, 7.95], [0.03, 0.03, 3.3], { mode: 'vtx', subdiv: 1 });
 
   // ------------------------------------------------------------------ ceilings (drop ceiling, faces down)
   const ceil = (x0, x1, z0, z1, region, mat = 'ceilingTile') => b.quad(mat, [(x0 + x1) / 2, S.ceilY, (z0 + z1) / 2], [1, 0, 0], [0, 0, 1], (x1 - x0) / 2, (z1 - z0) / 2, { region, lm: 14 });
   // sales floor ceiling with 2 missing tiles (open to dark plenum)
-  const missing = [[-7.62, -7.01, -3.05, -2.44], [-3.05, -2.44, 3.66, 4.27]];
-  const cx0 = S.x0 + T, cx1 = -T, cz0 = S.z0 + T, cz1 = PZ;
+  const missing = [[-7.62, -7.01, 3.66, 4.27], [-3.05, -2.44, 6.10, 6.71]];
+  const cx0 = BX, cx1 = -T, cz0 = S.z0 + T, cz1 = S.z1 - T;
   // split ceiling into strips around missing tiles (simple: cut along x at the missing tiles)
   const xsCut = [cx0, cx1];
   for (const m of missing) xsCut.push(m[0], m[1]);
@@ -279,17 +299,13 @@ export function buildStore(ctx) {
     // plenum void: black inward-facing box above the hole
     b.box('emBlack', [(m[0] + m[1]) / 2, S.ceilY + 0.5, (m[2] + m[3]) / 2], [m[1] - m[0], 1.0, m[3] - m[2]], { faces: ['py', 'px', 'nx', 'pz', 'nz'], region: 'int', mode: 'none', flip: true });
   }
-  ceil(-6.88, -T, PZ + PT, S.z1 - T, 'back');
-  ceil(S.x0 + T, -7.0, PZ + PT, 10.4, 'back');
-  ceil(S.x0 + T, -7.0, 10.52, S.z1 - T, 'back');
   // T-bar wall angle trim
   b.box('plasticWhite', [(cx0 + cx1) / 2, S.ceilY - 0.01, cz0 + 0.01], [cx1 - cx0, 0.02, 0.02], { mode: 'vtx', subdiv: 1, region: 'int' });
 
   // interior baseboards (rubber cove base)
   const base = (x0, x1, z0, z1, region) => b.box('plasticBlack', [(x0 + x1) / 2, 0.05, (z0 + z1) / 2], [x1 - x0, 0.1, z1 - z0], { mode: 'vtx', subdiv: 1, region, skip: ['ny'] });
-  base(S.x0 + T, S.x0 + T + 0.012, S.z0 + T, PZ, 'int');
-  base(S.x0 + T, -T, S.z0 + T, S.z0 + T + 0.012, 'int');
-  base(S.x0 + T, -9.25, PZ - 0.012, PZ, 'int');
-  base(-8.35, -6.2, PZ - 0.012, PZ, 'int');
-  base(-5.3, -T, PZ - 0.012, PZ, 'int');
+  // along the partition (between its two doors), the north wall and the south wall
+  base(BX, BX + 0.012, cz0, 0.35, 'int'); base(BX, BX + 0.012, 1.25, 3.4, 'int'); base(BX, BX + 0.012, 4.3, cz1, 'int');
+  base(BX, -T, cz0, cz0 + 0.012, 'int');
+  base(BX, GD.x0, cz1 - 0.012, cz1, 'int'); base(GD.x1, -T, cz1 - 0.012, cz1, 'int');
 }

@@ -41,8 +41,9 @@ vec3 dropLight(vec3 p, vec3 viewDir) {
 }
 bool roofed(vec3 p) {
   if (p.y < 0.0) return true;
-  if (p.x > -10.1 && p.x < 0.15 && p.z > -7.1 && p.z < 15.1 && p.y < 4.8) return true;   // store
-  if (p.x > -0.1 && p.x < 11.15 && p.z > -10.65 && p.z < 6.55 && p.y < 4.6) return true;  // canopy
+  if (p.x > ${(SITE.store.x0 - 0.1).toFixed(2)} && p.x < 0.15 && p.z > ${(SITE.store.z0 - 0.1).toFixed(2)} && p.z < ${(SITE.store.z1 + 0.1).toFixed(2)} && p.y < 4.8) return true;   // store
+  if (p.x > -0.1 && p.x < ${(SITE.canopy.x1 + 0.15).toFixed(2)} && p.z > ${(SITE.canopy.z0 - 0.15).toFixed(2)} && p.z < ${(SITE.canopy.z1 + 0.15).toFixed(2)} && p.y < ${(SITE.canopy.y0 + 0.25).toFixed(2)}) return true;  // canopy
+  if (p.x > -0.1 && p.x < 2.35 && p.z > ${(SITE.store.z0 - 0.1).toFixed(2)} && p.z < ${(SITE.store.z1 + 0.1).toFixed(2)} && p.y < 3.35) return true;  // store porch
   return false;
 }
 `;
@@ -179,11 +180,12 @@ export class Rain {
 
     // ---------------------------------------------------------------- drip lines from canopy + roof edges
     const C = SITE.canopy;
+    const dy = C.y0 - 0.23; // under the fascia
     const edges = [
-      [[C.x1 + 0.1, 4.12, C.z0], [C.x1 + 0.1, 4.12, C.z1]],
-      [[C.x0 + 0.2, 4.12, C.z0 - 0.1], [C.x1, 4.12, C.z0 - 0.1]],
-      [[C.x0 + 0.2, 4.12, C.z1 + 0.1], [C.x1, 4.12, C.z1 + 0.1]],
-      [[0.35, 4.75, 6.6], [0.35, 4.75, 15.0]], // store front roof edge (solid section)
+      [[C.x1 + 0.1, dy, C.z0], [C.x1 + 0.1, dy, C.z1]],
+      [[C.x0 + 0.2, dy, C.z0 - 0.1], [C.x1, dy, C.z0 - 0.1]],
+      [[C.x0 + 2.4, dy, C.z1 + 0.1], [C.x1, dy, C.z1 + 0.1]],
+      [[2.36, 3.26, C.z1 + 0.2], [2.36, 3.26, SITE.store.z1 + 0.1]], // porch eave past the canopy (solid section)
     ];
     const dcount = 900;
     const dgeo = new THREE.InstancedBufferGeometry();

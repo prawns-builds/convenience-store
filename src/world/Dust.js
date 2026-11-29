@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { G } from '../gfx/Materials.js';
 import { LAYER_NO_REFLECT } from '../render/Pipeline.js';
+import { SITE } from './site.js';
 
 // Dust motes drifting in the phone light indoors: tiny additive sprites wrapped in a box
 // around the camera, visible only inside the flashlight cone (forward-scattering glint when
@@ -42,7 +43,7 @@ export class Dust {
           vec3 o = uCamPos - uBox * 0.5;
           vec3 p = mod(wp - o, uBox) + o;
           // indoors only (store footprint below the ceiling)
-          bool inside = p.x > -9.9 && p.x < -0.1 && p.z > -6.9 && p.z < 14.9 && p.y > 0.05 && p.y < 2.95;
+          bool inside = p.x > ${(SITE.store.x0 + 0.4).toFixed(2)} && p.x < -0.1 && p.z > ${(SITE.store.z0 + 0.4).toFixed(2)} && p.z < ${(SITE.store.z1 - 0.4).toFixed(2)} && p.y > 0.05 && p.y < 2.95;
           vec3 F = p - uFlashPos;
           float fd = length(F);
           float c = dot(F / max(fd, 1e-3), uFlashDir);

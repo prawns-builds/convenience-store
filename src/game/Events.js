@@ -3,6 +3,10 @@ import { G } from '../gfx/Materials.js';
 import { GROUP } from '../world/World.js';
 import { LAYER_NO_REFLECT } from '../render/Pipeline.js';
 import { Sparks } from '../world/Sparks.js';
+import { SITE } from '../world/site.js';
+
+const S = SITE.store;
+const inStore = (p) => p.x > S.x0 && p.x < S.x1 && p.z > S.z0 && p.z < S.z1;
 
 const LAYER_CCTV_ONLY = 3;
 
@@ -37,13 +41,13 @@ export class Events {
     this.figRoad.visible = false;
     W.scene.add(this.figRoad);
     this.figPump = makeFigure(mat);
-    this.figPump.position.set(8.75, 0.0, 1.0);
+    this.figPump.position.set(8.05, 0.0, 1.0);
     this.figPump.rotation.y = Math.PI / 2 + 0.25;
     this.figPump.visible = false;
     W.scene.add(this.figPump);
     // a figure that only exists on the CCTV feed (aisle 2)
     this.figCCTV = makeFigure(mat);
-    this.figCCTV.position.set(-6.9, 0, -3.05);
+    this.figCCTV.position.set(-6.9, 0, 3.75);
     this.figCCTV.rotation.y = Math.PI / 2;
     this.figCCTV.traverse((o) => o.layers.set(LAYER_CCTV_ONLY));
     W.scene.add(this.figCCTV);
@@ -85,7 +89,7 @@ export class Events {
     const cam = this.g.camera;
     const cp = cam.position;
     const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
-    const cands = [[8.95, 2.9], [8.95, 0.7], [5.9, 0.6], [5.9, 3.0], [10.0, 1.8], [9.0, -0.8], [5.9, -0.9]];
+    const cands = [[8.25, 2.9], [8.25, 0.7], [5.0, 0.6], [5.0, 3.0], [9.3, 1.8], [8.3, -0.8], [5.2, -0.9]];
     let best = null, bestDot = 0.55;
     for (const [x, z] of cands) {
       const to = new THREE.Vector3(x, 1.4, z).sub(cp);
@@ -108,10 +112,9 @@ export class Events {
     const st = this.state;
     if (st.blackout || this.t < 2.0) return;
     const p = this.g.player.pos;
-    const dLamp = Math.hypot(p.x - 0.6, p.z - 10.3);
-    const dDoor = Math.hypot(p.x - 0.6, p.z - 2.6);
-    const inside = p.x > -10 && p.x < 0 && p.z > -7 && p.z < 15;
-    if (dLamp < 9.5 || dDoor < 8.5 || inside) this.blackout();
+    const dLamp = Math.hypot(p.x - 0.6, p.z - 8.3);
+    const dDoor = Math.hypot(p.x - 0.6, p.z - 2.5);
+    if (dLamp < 7.0 || dDoor < 6.5 || inStore(p)) this.blackout();
   }
 
   blackout() {
@@ -119,13 +122,13 @@ export class Events {
     if (st.blackout) return;
     st.blackout = true;
     const g = this.g, W = g.world;
-    const lampPos = new THREE.Vector3(0.25, 3.0, 10.3);
+    const lampPos = new THREE.Vector3(0.25, 3.0, 8.3);
     const stutter = [0.45, 1.0, 0.15, 0.9, 0.0, 0.7, 0.05, 0.55];
     stutter.forEach((lv, i) => this.after(i * 0.075 + Math.random() * 0.02, () => W.setGroupLevel(GROUP.LAMP, lv)));
     // filament overdrive flash, then the bulb blows
     this.after(0.62, () => W.setGroupLevel(GROUP.LAMP, 2.2));
-    this.after(0.66, () => { W.setGroupLevel(GROUP.LAMP, 0); g.audio?.play('pop', lampPos); this.sparks.burst(new THREE.Vector3(0.22, 2.96, 10.3), new THREE.Vector3(1, 0, 0)); });
-    const storePos = new THREE.Vector3(-4.2, 2.9, 0.4);
+    this.after(0.66, () => { W.setGroupLevel(GROUP.LAMP, 0); g.audio?.play('pop', lampPos); this.sparks.burst(new THREE.Vector3(0.22, 2.96, 8.3), new THREE.Vector3(1, 0, 0)); });
+    const storePos = new THREE.Vector3(-4.2, 2.9, 4.6);
     this.after(2.1, () => { W.setGroupLevel(GROUP.STORE, 0.5); g.audio?.play('powerdown', storePos); });
     this.after(2.2, () => W.setGroupLevel(GROUP.STORE, 0.85));
     this.after(2.32, () => W.setGroupLevel(GROUP.STORE, 0.15));
@@ -148,7 +151,7 @@ export class Events {
     this.state.breakerOn = true;
     this.state.blackout = true;
     const seq = [0.0, 0.25, 0.0, 0.0, 0.6, 0.1, 0.0, 0.9, 0.3, 1.0];
-    seq.forEach((lv, i) => this.after(0.25 + i * 0.12 + Math.random() * 0.05, () => { W.setGroupLevel(GROUP.STORE, lv); if (lv > 0.2) g.audio?.play('tink', new THREE.Vector3(-4.8, 2.9, -1)); }));
+    seq.forEach((lv, i) => this.after(0.25 + i * 0.12 + Math.random() * 0.05, () => { W.setGroupLevel(GROUP.STORE, lv); if (lv > 0.2) g.audio?.play('tink', new THREE.Vector3(-4.8, 2.9, 4.0)); }));
     this.after(2.0, () => g.hud.subtitle('The lights hum back on.'));
     // the store phone rings a little later
     if (!this.state.phoneRang) this.after(14, () => this.ringPhone());
@@ -206,7 +209,7 @@ export class Events {
     const g = this.g, W = g.world;
     g.audio?.play('sting');
     g.glitch(1.2);
-    [0.9, 0.15, 0.7, 0.0, 0.4, 0.0].forEach((lv, i) => this.after(0.1 + i * 0.14, () => { W.setGroupLevel(GROUP.STORE, lv); if (lv > 0.3) g.audio?.play('tink', new THREE.Vector3(-4.8, 2.9, -1)); }));
+    [0.9, 0.15, 0.7, 0.0, 0.4, 0.0].forEach((lv, i) => this.after(0.1 + i * 0.14, () => { W.setGroupLevel(GROUP.STORE, lv); if (lv > 0.3) g.audio?.play('tink', new THREE.Vector3(-4.8, 2.9, 4.0)); }));
     this.after(0.95, () => { this.intDead = true; });
     this.after(2.3, () => {
       this.placeInView(this.figPump, 3.5, 7.0);
@@ -246,14 +249,14 @@ export class Events {
   payphone() {
     const g = this.g;
     this.state.payphone++;
-    g.audio?.play('static', new THREE.Vector3(-5.2, 1.4, -7.3));
+    g.audio?.play('static', new THREE.Vector3(-5.2, 1.4, S.z0 - 0.3));
     const lines = ['Dead line. Rain drumming on the hood.', 'Someone is breathing on the other end.', 'A voice, far away: "...pump two..."'];
     g.hud.subtitle(lines[Math.min(lines.length - 1, this.state.payphone - 1)], 4);
   }
 
   van() {
     const g = this.g;
-    g.audio?.play('static', new THREE.Vector3(4.4, 1.4, -6.4));
+    g.audio?.play('static', new THREE.Vector3(2.85, 1.4, -0.83));
     g.hud.subtitle('Keys still in the ignition. The radio is on — nothing but static on 1180 AM.', 5);
   }
 
@@ -276,11 +279,11 @@ export class Events {
     if (this.ringing > 0) {
       this.ringing -= dt;
       this._ringTick -= dt;
-      if (this._ringTick <= 0) { this._ringTick = 3.0; g.audio?.play('ring', new THREE.Vector3(-0.75, 1.55, 6.4)); }
+      if (this._ringTick <= 0) { this._ringTick = 3.0; g.audio?.play('ring', new THREE.Vector3(-0.75, 1.55, S.z1 - 0.4)); }
     }
     // distant figure under a street light down the road
     const p = g.player.pos;
-    const outside = !(p.x > -10 && p.x < 0 && p.z > -7 && p.z < 15);
+    const outside = !inStore(p);
     const st = this.state;
     if (st.figureRoad === 'hidden' && this.t > 75 && outside) { st.figureRoad = 'visible'; this.figRoad.visible = true; }
     if (st.figureRoad === 'visible') {
@@ -296,9 +299,10 @@ export class Events {
       }
     }
     // knock on the side door when standing in the stockroom
-    if (!st.knocked && p.x > -6.8 && p.x < -0.3 && p.z > 8 && p.z < 14.7 && this.t > 30) {
+    // in the stockroom (back block): someone knocks on the steel back door
+    if (!st.knocked && p.x > S.x0 && p.x < -11.5 && p.z > 2.8 && p.z < S.z1 && this.t > 30) {
       st.knocked = true;
-      this.after(1.5, () => g.audio?.play('knock', new THREE.Vector3(-2.1, 1.2, 15.3)));
+      this.after(1.5, () => g.audio?.play('knock', new THREE.Vector3(S.x0 - 0.3, 1.2, 7.5)));
     }
     // CCTV-only figure appears after the phone call
     this.figCCTV.visible = st.phoneAnswered;

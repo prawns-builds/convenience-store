@@ -310,7 +310,7 @@ export class World {
 
   // Coarse probe grid: 6 axis directions per probe (for dynamic objects / player phone)
   _probeGrid() {
-    const x0 = -12, x1 = 26, z0 = -16, z1 = 36, y = 1.2, step = 1.0;
+    const x0 = -21, x1 = 26, z0 = -16, z1 = 36, y = 1.2, step = 1.0;
     const nx = Math.round((x1 - x0) / step) + 1, nz = Math.round((z1 - z0) / step) + 1;
     const dirs = [[1, 0, 0], [-1, 0, 0], [0, 1, 0], [0, -1, 0], [0, 0, 1], [0, 0, -1]];
     const positions = new Float32Array(nx * nz * 6 * 3), normals = new Float32Array(nx * nz * 6 * 3);
@@ -381,8 +381,8 @@ export class World {
     };
     if (this.envMaps) for (const e of Object.values(this.envMaps)) e?.dispose?.();
     const ext = capture(new THREE.Vector3(6.5, 1.7, -2.5));
-    const int = capture(new THREE.Vector3(-5, 1.6, 0));
-    const back = capture(new THREE.Vector3(-3.5, 1.5, 10.5));
+    const int = capture(this.mats.boxes.int.pos);
+    const back = capture(this.mats.boxes.back.pos);
     this.envMaps = { ext, int, back };
     this.mats.setEnvMaps(this.envMaps);
     pmrem.dispose();

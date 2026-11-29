@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { NOISE_GLSL } from './glsl/noise.js';
+import { SITE } from '../world/site.js';
 
 // ------------------------------------------------------------------------------------------
 // Global uniforms shared by every patched material.
@@ -23,16 +24,16 @@ export const G = {
   uFogColor: { value: new THREE.Vector3(0.0074, 0.0070, 0.0076) },
   uFogDensity: { value: 0.02 },
   uFogStart: { value: 26 },
-  uStoreMin: { value: new THREE.Vector2(-10.3, -7.3) },
-  uStoreMax: { value: new THREE.Vector2(0.3, 15.3) },
+  uStoreMin: { value: new THREE.Vector2(SITE.store.x0 - 0.3, SITE.store.z0 - 0.3) },
+  uStoreMax: { value: new THREE.Vector2(SITE.store.x1 + 0.3, SITE.store.z1 + 0.3) },
   // planar reflection
   uRefl0: { value: null }, uRefl1: { value: null }, uRefl2: { value: null },
   uResolution: { value: new THREE.Vector2(1, 1) },
   uNoiseTex: { value: null },
   // street lights (analytic, ground only)
-  uStreetZ0: { value: 8 }, uStreetSpacing: { value: 32 }, uStreetX: { value: 20.9 }, uStreetH: { value: 8.6 },
+  uStreetZ0: { value: SITE.streetZ0 }, uStreetSpacing: { value: SITE.streetSpacing }, uStreetX: { value: SITE.streetHeadX + 0.1 }, uStreetH: { value: SITE.streetH },
   uStreetColor: { value: new THREE.Vector3(1.0, 0.62, 0.32) }, uStreetI: { value: 85 },
-  uStreetSkipA: { value: 0 }, uStreetSkipB: { value: -1 },
+  uStreetSkipA: { value: 0 }, uStreetSkipB: { value: 1 }, // the two baked lamps
   uRain: { value: 1 },
   uLightning: { value: 0 },
   uDebugView: { value: 0 },

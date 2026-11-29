@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { SITE } from '../world/site.js';
 
 // Fully procedural WebAudio soundscape (no audio files).
 export class AudioEngine {
@@ -54,7 +55,7 @@ export class AudioEngine {
 
     // ---- fluorescent buzz (canopy) + interior ballast + cooler hum (positional)
     this.buzzExt = this._buzz(new THREE.Vector3(6.5, 4.2, -2.5), 120, 0.05);
-    this.buzzInt = this._buzz(new THREE.Vector3(-6.4, 2.9, -1.2), 120, 0.035);
+    this.buzzInt = this._buzz(new THREE.Vector3(-6.4, 2.9, 4.27), 120, 0.035);
     this.buzzStore = this._buzz(new THREE.Vector3(-4.2, 2.9, 0.4), 120, 0.028);   // sales-floor ballasts
     this.buzzLamp = this._buzz(new THREE.Vector3(0.25, 3.0, 10.3), 60, 0.018);    // wall lamp by the ICE chest
     this.hum = this._hum(new THREE.Vector3(-9.0, 1.2, -2.0));
@@ -325,7 +326,7 @@ export class AudioEngine {
     this.carNodes = null;
   }
 
-  _isInside(p) { return p.x > -10 && p.x < 0 && p.z > -7 && p.z < 15; }
+  _isInside(p) { const S = SITE.store; return p.x > S.x0 && p.x < S.x1 && p.z > S.z0 && p.z < S.z1; }
 
   setFlicker(ext, int) {
     if (!this.ctx) return;
@@ -379,7 +380,8 @@ export class AudioEngine {
     }
     // environment mix: inside / under canopy / open
     const inside = this._isInside(p) ? 1 : 0;
-    const under = !inside && p.x > 0 && p.x < 11.0 && p.z > -10.5 && p.z < 6.4 ? 1 : 0;
+    const C = SITE.canopy;
+    const under = !inside && p.x > C.x0 && p.x < C.x1 && p.z > C.z0 && p.z < C.z1 ? 1 : 0;
     this.inside += (inside - this.inside) * Math.min(1, dt * 3);
     this.under += (under - this.under) * Math.min(1, dt * 3);
     const out = 1 - this.inside;

@@ -1,6 +1,9 @@
 import * as THREE from 'three';
 import { G, patchMaterial, emissiveMaterial } from '../gfx/Materials.js';
 import { NOISE_GLSL } from '../gfx/glsl/noise.js';
+import { SITE } from './site.js';
+
+const F = (v) => v.toFixed(3);
 
 // ------------------------------------------------------------------------------------------
 // Material definitions. kind: std (patched MeshStandardMaterial) | emissive | glass
@@ -64,8 +67,8 @@ export class MaterialLib {
     this.all = [];
     this.envMaps = { ext: null, int: null, back: null };
     this.boxes = {
-      int: { min: new THREE.Vector3(-9.7, 0, -6.7), max: new THREE.Vector3(-0.3, 3.0, 6.5), pos: new THREE.Vector3(-5, 1.6, 0) },
-      back: { min: new THREE.Vector3(-9.7, 0, 6.65), max: new THREE.Vector3(-0.3, 3.0, 14.7), pos: new THREE.Vector3(-3.5, 1.5, 10.5) },
+      int: { min: new THREE.Vector3(SITE.backX, 0, SITE.store.z0 + 0.3), max: new THREE.Vector3(-0.3, 3.0, SITE.store.z1 - 0.3), pos: new THREE.Vector3(-5.0, 1.6, 3.75) },
+      back: { min: new THREE.Vector3(SITE.store.x0 + 0.3, 0, SITE.store.z0 + 0.3), max: new THREE.Vector3(SITE.backX - 0.15, 3.0, SITE.store.z1 - 0.3), pos: new THREE.Vector3(-14.0, 1.5, 6.0) },
     };
     this.custom = {};
   }
@@ -237,14 +240,14 @@ export function makeGroundMaterial(tex) {
     `,
     afterMap: /* glsl */ `
       vec2 P = vWorldX.xz;
-      if (P.x > -10.02 && P.x < 0.02 && P.y > -7.02 && P.y < 15.02) discard;
+      if (P.x > ${F(SITE.store.x0 - 0.02)} && P.x < 0.02 && P.y > ${F(SITE.store.z0 - 0.02)} && P.y < ${F(SITE.store.z1 + 0.02)}) discard;
       vec4 nzL = texture2D(uNoiseTex, P * 0.013);
       vec4 nzM = texture2D(uNoiseTex, P * 0.061 + 0.37);
       vec4 nzH = texture2D(uNoiseTex, P * 0.29 + 0.11);
       float edgeN = (nzM.g - 0.5) * 1.4 + (nzH.r - 0.5) * 0.6;
       // region distances (negative = inside)
       float dRoad = abs(P.x - 23.6) - 3.7;
-      float dLot = min(sdBox2(P, vec2(8.15, 2.0), vec2(10.15, 32.0)), sdBox2(P, vec2(-5.0, 4.0), vec2(7.0, 13.0)));
+      float dLot = min(sdBox2(P, vec2(8.15, 2.0), vec2(10.15, 32.0)), sdBox2(P, vec2(${F((SITE.store.x0 - 2.5 + 2.0) / 2)}, ${F((SITE.store.z0 - 2.6 + 20.0) / 2)}), vec2(${F((2.0 - (SITE.store.x0 - 2.5)) / 2)}, ${F((20.0 - (SITE.store.z0 - 2.6)) / 2)})));
       float wRoad = 1.0 - smoothstep(-0.05, 0.12, dRoad + edgeN * 0.08);
       float wLot = 1.0 - smoothstep(-0.3, 0.3, dLot + edgeN * 0.9);
       float dShoulder = abs(P.x - 23.6) - 5.6;
@@ -325,7 +328,7 @@ export function makeGroundMaterial(tex) {
       texRough = rgh;
       float groundPuddle = puddle;
       // oil films on the wet lot (pump islands, parking): thin-film iridescence in reflections
-      float oilZone = smoothstep(9.0, 3.0, length(vec2(P.x - 7.4, (P.y + 2.2) * 0.45))) + smoothstep(4.0, 1.5, length(P - vec2(4.4, -5.0)));
+      float oilZone = smoothstep(9.0, 3.0, length(vec2(P.x - ${F(SITE.islands[0][0] - 0.2)}, (P.y + 2.2) * 0.45))) + smoothstep(4.0, 1.5, length(P - vec2(2.85, -0.83)));
       float groundOil = stain * wLot * wetAmt * clamp(oilZone, 0.0, 1.0) * smoothstep(0.45, 0.7, nzH.b);
     `,
     afterNormal: /* glsl */ `
@@ -397,7 +400,7 @@ export function makeFloorMaterial(tex, opts = {}) {
         diffuseColor.rgb *= 0.86 + 0.22 * nz.r;
         texRough = clamp(texRough * (0.8 + 0.5 * nz2.g), 0.08, 1.0);
         // tracked-in water near the entrance
-        float nearDoor = smoothstep(4.5, 0.5, length(vWorldX.xz - vec2(-0.8, 2.6)));
+        float nearDoor = smoothstep(4.5, 0.5, length(vWorldX.xz - vec2(-0.8, ${F((SITE.door.z0 + SITE.door.z1) / 2)})));
         float prints = smoothstep(0.55, 0.7, nz2.r) * nearDoor;
         texRough = mix(texRough, 0.05, prints);
         diffuseColor.rgb *= 1.0 - 0.25 * prints;

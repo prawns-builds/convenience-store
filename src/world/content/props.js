@@ -58,17 +58,20 @@ function bench(ctx, x, z, len, rotY) {
 
 export function buildProps(ctx) {
   const { b, mats } = ctx;
-  // ------------------------------------------------------------ façade: lamps + signs (solid section z 6.5..15)
-  wallLamp(ctx, -1.45, 2.72, SITE.store.z1, 0, 8); // over the green side door (south face)
-  wallLamp(ctx, 0.0, 3.0, 10.3, Math.PI / 2, 10, GROUP.LAMP); // pops when you walk up to the store
-  wallLamp(ctx, 0.0, 3.0, -6.75, Math.PI / 2, 0); // broken lamp (dark)
-  tinSign(ctx, 'signVesper', signTexture('vesperWall'), -0.78, 2.0, SITE.store.z1, 1.2, 0.9, 0);
-  tinSign(ctx, 'signOil', signTexture('motorOil'), 0.0, 1.95, 8.95, 0.72, 0.96);
-  tinSign(ctx, 'signTires', signTexture('tires'), 0.0, 2.15, 7.45, 0.82, 0.41);
+  // ------------------------------------------------------------ façade: lamps + signs
+  // (reference order from the south-east corner: red gasoline sign, lamp over the motor-oil
+  // sign and the ICE chest, TIRES sign, meter box, then the big window)
+  const GD = SITE.greenDoor;
+  wallLamp(ctx, (GD.x0 + GD.x1) / 2 - 0.3, 2.5, SITE.store.z1, 0, 8); // over the green side door (south face)
+  wallLamp(ctx, 0.0, 3.0, 8.3, Math.PI / 2, 10, GROUP.LAMP); // pops when you walk up to the store
+  wallLamp(ctx, 0.0, 3.0, -0.12, Math.PI / 2, 0); // broken lamp (dark) at the north end
+  tinSign(ctx, 'signVesper', signTexture('vesperWall'), 0.0, 2.1, 9.0, 1.0, 0.75);
+  tinSign(ctx, 'signOil', signTexture('motorOil'), 0.0, 1.95, 8.0, 0.72, 0.96);
+  tinSign(ctx, 'signTires', signTexture('tires'), 0.0, 2.1, 7.0, 0.82, 0.41);
 
   // ICE merchandiser
   {
-    const x0 = 0.12, xw = 0.92, z0 = 9.05, z1 = 11.0, hb = 1.02;
+    const x0 = 0.12, xw = 0.92, z0 = 7.0, z1 = 8.85, hb = 1.02;
     const cx = x0 + xw / 2, cz = (z0 + z1) / 2;
     b.box('metalDark', [cx, 0.06, cz], [xw - 0.04, 0.12, z1 - z0 - 0.04], { mode: 'vtx', subdiv: 4 });
     b.box('metalWhite', [cx, 0.12 + (hb - 0.12) / 2, cz], [xw, hb - 0.12, z1 - z0], { mode: 'vtx', subdiv: 6 });
@@ -84,18 +87,18 @@ export function buildProps(ctx) {
     b.boxCollider([cx, 0.5, cz], [xw + 0.05, 1.1, z1 - z0 + 0.05]);
   }
   // trash can (round black bin with dome lid)
-  b.cylinder('plasticBlack', [0.48, 0, 12.45], 0.3, 0.86, { segments: 18, subdiv: 4 });
-  b.pushEuler(0.48, 0.86, 12.45, 0, 0, 0);
-  b.cylinder('plasticBlack', [0, 0, 0], 0.32, 0.14, { segments: 18, radiusTop: 0.22, subdiv: 2 });
+  b.cylinder('plasticBlack', [0.42, 0, 9.22], 0.25, 0.8, { segments: 18, subdiv: 4 });
+  b.pushEuler(0.42, 0.8, 9.22, 0, 0, 0);
+  b.cylinder('plasticBlack', [0, 0, 0], 0.27, 0.12, { segments: 18, radiusTop: 0.19, subdiv: 2 });
   b.pop();
-  b.circleCollider([0.48, 0, 12.45], 0.35, 0, 1);
+  b.circleCollider([0.42, 0, 9.22], 0.3, 0, 1);
   // electrical meter box + conduit
-  b.box('metalCream', [0.09, 1.55, 6.95], [0.18, 0.62, 0.42], { mode: 'vtx', subdiv: 5 });
-  b.box('plasticBlack', [0.185, 1.62, 6.95], [0.01, 0.16, 0.16], { mode: 'vtx', subdiv: 3 });
-  b.cylinder('metalDark', [0.09, 1.86, 6.95], 0.03, 1.9, { segments: 8, subdiv: 2 });
+  b.box('metalCream', [0.09, 1.55, 6.3], [0.18, 0.62, 0.42], { mode: 'vtx', subdiv: 5 });
+  b.box('plasticBlack', [0.185, 1.62, 6.3], [0.01, 0.16, 0.16], { mode: 'vtx', subdiv: 3 });
+  b.cylinder('metalDark', [0.09, 1.86, 6.3], 0.03, 1.9, { segments: 8, subdiv: 2 });
 
   // bench under the window (like the reference)
-  bench(ctx, 0.62, -2.6, 2.1, Math.PI / 2);
+  bench(ctx, 0.62, 4.2, 2.1, Math.PI / 2);
   // second barrel by the bench
   // (built by canopy.js)
 
@@ -137,7 +140,7 @@ export function buildProps(ctx) {
   // (no price pole: the reference's roadside is just the lamps and the arrow sign)
   // vintage arrow sign on a post (unlit) at the lot entrance
   {
-    const ax = 17.2, az = 19.6;
+    const ax = 10.8, az = 10.0;
     b.cylinder('steel', [ax, 0, az], 0.06, 1.8, { segments: 10, subdiv: 2 });
     if (!mats.custom.signArrow) mats.define('signArrow', { map: signTexture('arrowSign'), roughness: 0.6, porosity: 0.3, wetRough: 0.2, side: THREE.DoubleSide, alphaTest: 0.5 });
     b.pushTRS(ax, 1.35, az, Math.PI * 0.05);
@@ -148,7 +151,7 @@ export function buildProps(ctx) {
     b.circleCollider([ax, 0, az], 0.12, 0, 2);
   }
   // wet cardboard box + pallet by the north corner
-  b.box('cardboardDark', [-1.0, 0.18, -8.0], [0.6, 0.36, 0.45], { mode: 'vtx', subdiv: 4 });
-  b.box('woodDark', [-1.8, 0.07, -8.4], [1.2, 0.14, 1.0], { mode: 'vtx', subdiv: 3 });
-  b.boxCollider([-1.4, 0.3, -8.2], [1.8, 0.6, 1.2]);
+  b.box('cardboardDark', [-7.0, 0.18, SITE.store.z0 - 0.6], [0.6, 0.36, 0.45], { mode: 'vtx', subdiv: 4 });
+  b.box('woodDark', [-7.8, 0.07, SITE.store.z0 - 1.0], [1.2, 0.14, 1.0], { mode: 'vtx', subdiv: 3 });
+  b.boxCollider([-7.4, 0.3, SITE.store.z0 - 0.8], [1.8, 0.6, 1.2]);
 }

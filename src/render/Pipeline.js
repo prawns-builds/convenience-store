@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { FSPass, fsMaterial, makeRT } from './FSPass.js';
 import * as SH from './shaders.js';
 import { G } from '../gfx/Materials.js';
+import { SITE } from '../world/site.js';
 
 export const LAYER_NO_REFLECT = 1; // not in planar reflection (ground, floors, rain)
 export const LAYER_PLAYER = 2;     // main view only (player's phone/hand)
@@ -49,7 +50,7 @@ export class Pipeline {
       blending: THREE.CustomBlending, blendEquation: THREE.AddEquation, blendSrc: THREE.OneFactor, blendDst: THREE.OneFactor,
     }));
     const depthU = () => ({ uProjInv: { value: new THREE.Matrix4() }, uViewInv: { value: new THREE.Matrix4() } });
-    const box = { uBoxMin: { value: new THREE.Vector3(-10.15, 0, -7.15) }, uBoxMax: { value: new THREE.Vector3(0.15, 4.35, 15.15) } };
+    const box = { uBoxMin: { value: new THREE.Vector3(SITE.store.x0 - 0.15, 0, SITE.store.z0 - 0.15) }, uBoxMax: { value: new THREE.Vector3(0.15, 4.35, SITE.store.z1 + 0.15) } };
     this.vol = new FSPass(fsMaterial({
       uniforms: {
         ...depthU(), ...box,

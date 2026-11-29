@@ -21,6 +21,23 @@ function bagGeo() { return new RoundedBoxGeometry(1, 1, 1, 2, 0.35).translate(0,
 export function buildInterior(ctx) {
   const { b, mats } = ctx;
   const r = rng(4242);
+  // Some blocks are authored in a local frame and rotated into place (cooler bank on the north
+  // wall, the back rooms behind the partition). The builder's transform stack moves geometry and
+  // colliders; instance placements, lights, interactions and screens go through xp/xd.
+  let XF = null;
+  const xp = (x, y, z) => (XF ? [Math.cos(XF.rot) * x + Math.sin(XF.rot) * z + XF.x, y, -Math.sin(XF.rot) * x + Math.cos(XF.rot) * z + XF.z] : [x, y, z]);
+  const xd = (x, y, z) => (XF ? [Math.cos(XF.rot) * x + Math.sin(XF.rot) * z, y, -Math.sin(XF.rot) * x + Math.cos(XF.rot) * z] : [x, y, z]);
+  const xv = (v) => new THREE.Vector3(...xp(v.x, v.y, v.z));
+  const frame = (f) => { XF = f; b.pushTRS(f.x, 0, f.z, f.rot); };
+  const endFrame = () => { XF = null; b.pop(); };
+  const light = (o) => {
+    if (XF) {
+      o = { ...o };
+      for (const k of ['pos', 'a', 'b']) if (o[k]) o[k] = xp(...o[k]);
+      for (const k of ['axis', 'u', 'v']) if (o[k]) o[k] = xd(...o[k]);
+    }
+    return ctx.light(o);
+  };
   const atlas = productAtlas();
   const PATCH_ATLAS = {
     variant: 'products',
@@ -36,6 +53,7 @@ export function buildInterior(ctx) {
     const s = ctx.instances(name, geo, mat, { region, mode: 'inst', castShadow: true });
     s.cells = [];
     s.place = (pos, rotY, scale, bakeN) => {
+      if (XF) { pos = xv(pos); rotY += XF.rot; bakeN = new THREE.Vector3(...xd(bakeN.x, bakeN.y, bakeN.z)); }
       const m = new THREE.Matrix4().compose(pos, new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), rotY), scale);
       const bp = pos.clone().add(new THREE.Vector3(0, scale.y * 0.5, 0)).addScaledVector(bakeN, 0.06);
       s.add(m, bp, bakeN);
@@ -128,30 +146,31 @@ export function buildInterior(ctx) {
     }
     b.boxCollider([xc, 0.8, zc], [L + 0.1, 1.6, 1.0]);
   };
-  gondola(-7.4, -3.0, -4.55);
-  gondola(-7.4, -3.0, -1.55);
+  gondola(-7.4, -3.0, 2.35);
+  gondola(-7.4, -3.0, 5.15);
   // short end display near entrance (chips rack)
   b.region = 'int';
-  b.box('metalShelf', [-2.3, 0.55, 0.35], [0.9, 1.1, 0.5], { mode: 'vtx', subdiv: 3 });
-  for (const y of [0.3, 0.65, 1.0]) fillRun(-2.72, -1.88, y, 0.62, 1, 0.22, 'x', { kinds: ['bag'] });
-  b.boxCollider([-2.3, 0.6, 0.35], [0.95, 1.2, 0.55]);
+  b.box('metalShelf', [-2.3, 0.55, 3.6], [0.9, 1.1, 0.5], { mode: 'vtx', subdiv: 3 });
+  for (const y of [0.3, 0.65, 1.0]) fillRun(-2.72, -1.88, y, 3.33, -1, 0.22, 'x', { kinds: ['bag'] });
+  b.boxCollider([-2.3, 0.6, 3.6], [0.95, 1.2, 0.55]);
 
   // knocked over items on the floor of aisle 2
   for (let i = 0; i < 5; i++) {
-    const pos = new THREE.Vector3(-6.5 + r() * 3, 0.0, -3.05 + (r() - 0.5) * 0.8);
+    const pos = new THREE.Vector3(-6.5 + r() * 3, 0.0, 3.75 + (r() - 0.5) * 0.8);
     const m = new THREE.Matrix4().compose(pos.clone().setY(0.035), new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, r() * 6.28, 0)), new THREE.Vector3(0.19, 0.27, 0.07));
     sets.pBoxes.add(m, pos.clone().setY(0.1), new THREE.Vector3(0, 1, 0));
     sets.pBoxes.cells.push(Math.floor(r() * 8) / 8, Math.floor(r() * 8) / 8);
   }
   for (let i = 0; i < 4; i++) {
-    const pos = new THREE.Vector3(-5.2 + r() * 1.5, 0.034, -2.9 + r() * 0.6);
+    const pos = new THREE.Vector3(-5.2 + r() * 1.5, 0.034, 3.6 + r() * 0.6);
     const m = new THREE.Matrix4().compose(pos, new THREE.Quaternion().setFromEuler(new THREE.Euler(0, r() * 6.28, Math.PI / 2)), new THREE.Vector3(1, 1, 1));
     sets.pCans.add(m, pos.clone().setY(0.1), new THREE.Vector3(0, 1, 0));
     sets.pCans.cells.push(Math.floor(r() * 8) / 8, Math.floor(r() * 8) / 8);
   }
 
-  // ================================================================== COOLER BANK (back wall)
-  // coolers on the north half of the back wall; the south half is open bottle shelving
+  // ================================================================== COOLER BANK (north wall)
+  // authored against a west-facing wall (x = -9.7) and turned onto the north wall
+  frame({ x: -10.85, z: 9.6, rot: -Math.PI / 2 });
   const CX0 = -9.7, CX1 = -8.82, CZ0 = -6.45, CZ1 = -1.95, CH = 2.2;
   const nDoors = 6, dw = (CZ1 - CZ0) / nDoors;
   b.region = 'int';
@@ -184,17 +203,18 @@ export function buildInterior(ctx) {
     const dead = deadSection.includes(i);
     b.box(dead ? 'plasticWhite' : 'emCooler', [CX1 - 0.02, CH / 2, z0 + 0.03], [0.012, CH - 0.5, 0.02], { mode: dead ? 'vtx' : 'none', subdiv: 2 });
     if (i % 2 === 0 && !dead) {
-      ctx.light({ kind: 'tube', a: [CX1 - 0.06, 0.35, z1], b: [CX1 - 0.06, CH - 0.15, z1], color: 0xffeedd, intensity: 1.5, lambert: 0, range: 9, soft: 0.25, glow: { power: 0.35, exterior: false, down: 0, color: 0xe2ecff } });
+      light({ kind: 'tube', a: [CX1 - 0.06, 0.35, z1], b: [CX1 - 0.06, CH - 0.15, z1], color: 0xffeedd, intensity: 1.5, lambert: 0, range: 9, soft: 0.25, glow: { power: 0.35, exterior: false, down: 0, color: 0xe2ecff } });
     }
   }
   b.box('frame', [CX1 + 0.02, CH / 2, CZ1], [0.05, CH, 0.05], { mode: 'vtx', subdiv: 3 });
   b.boxCollider([(CX0 + CX1) / 2 + 0.1, 1, (CZ0 + CZ1) / 2], [CX1 - CX0 + 0.25, 2, CZ1 - CZ0]);
+  endFrame();
 
-  // ================================================================== BOTTLE SHELVING (back wall, south half)
+  // ================================================================== BOTTLE SHELVING (back wall, behind window A)
   // open wooden shelves stacked with coloured glass bottles under a warm strip light -- the
   // reference store's back wall seen through the windows
   {
-    const x0 = -9.7, x1 = -9.18, z0 = -1.82, z1 = 2.55, top = 2.25;
+    const x0 = SITE.backX, x1 = SITE.backX + 0.52, z0 = 4.5, z1 = 8.87, top = 2.25;
     const xc = (x0 + x1) / 2, zc = (z0 + z1) / 2, L = z1 - z0;
     b.region = 'int';
     b.box('shelfWood', [x0 + 0.02, top / 2, zc], [0.04, top, L], { lm: 14, skip: ['nx'] });            // back panel
@@ -241,7 +261,7 @@ export function buildInterior(ctx) {
   }
 
   // ================================================================== COUNTER
-  const KZ0 = 4.2, KZ1 = 4.92, KX0 = -4.3, KX1 = -0.55;
+  const KZ0 = 7.0, KZ1 = 7.72, KX0 = -4.3, KX1 = -0.55;
   b.region = 'int';
   b.box('laminate', [(KX0 + KX1) / 2, 0.5, (KZ0 + KZ1) / 2], [KX1 - KX0, 0.9, KZ1 - KZ0], { lm: 20, skip: ['ny'] });
   b.box('plasticBlack', [(KX0 + KX1) / 2, 0.05, KZ0 + 0.02], [KX1 - KX0, 0.1, 0.04], { mode: 'vtx', subdiv: 2 });
@@ -249,69 +269,69 @@ export function buildInterior(ctx) {
   b.box('metalRed', [(KX0 + KX1) / 2, 0.62, KZ0 - 0.004], [KX1 - KX0, 0.06, 0.01], { mode: 'vtx', subdiv: 2 });
   b.boxCollider([(KX0 + KX1) / 2, 0.5, (KZ0 + KZ1) / 2], [KX1 - KX0, 1, KZ1 - KZ0 + 0.1]);
   // register
-  b.box('plasticWhite', [-1.5, 1.07, 4.62], [0.42, 0.14, 0.36], { mode: 'vtx', subdiv: 6 });
-  b.pushEuler(-1.5, 1.25, 4.7, -0.5, 0, 0);
+  b.box('plasticWhite', [-1.5, 1.07, 7.42], [0.42, 0.14, 0.36], { mode: 'vtx', subdiv: 6 });
+  b.pushEuler(-1.5, 1.25, 7.5, -0.5, 0, 0);
   b.box('plasticGrey', [0, 0, 0], [0.32, 0.2, 0.04], { mode: 'vtx', subdiv: 5 });
   b.pop();
-  b.box('plasticBlack', [-1.5, 1.03, 4.38], [0.38, 0.07, 0.2], { mode: 'vtx', subdiv: 4 }); // open drawer
-  b.box('plasticGrey', [-1.05, 1.06, 4.65], [0.16, 0.12, 0.2], { mode: 'vtx', subdiv: 3 }); // receipt printer
+  b.box('plasticBlack', [-1.5, 1.03, 7.18], [0.38, 0.07, 0.2], { mode: 'vtx', subdiv: 4 }); // open drawer
+  b.box('plasticGrey', [-1.05, 1.06, 7.45], [0.16, 0.12, 0.2], { mode: 'vtx', subdiv: 3 }); // receipt printer
   // CCTV monitor on the counter (screen faces clerk side +z)
-  b.box('plasticGrey', [-2.6, 1.17, 4.68], [0.36, 0.34, 0.34], { mode: 'vtx', subdiv: 5 });
+  b.box('plasticGrey', [-2.6, 1.17, 7.48], [0.36, 0.34, 0.34], { mode: 'vtx', subdiv: 5 });
   ctx.cctvScreens = ctx.cctvScreens ?? [];
-  ctx.cctvScreens.push({ pos: [-2.6, 1.18, 4.852], normal: [0, 0, 1], w: 0.28, h: 0.22, region: 'int' });
+  ctx.cctvScreens.push({ pos: [-2.6, 1.18, 7.652], normal: [0, 0, 1], w: 0.28, h: 0.22, region: 'int' });
   // lottery dispenser
-  b.box('glass', [-3.6, 1.12, 4.42], [0.4, 0.26, 0.2], { mode: 'none' });
-  for (let i = 0; i < 6; i++) b.box(['metalRed', 'metalYellow', 'metalBlue', 'metalGreen'][i % 4], [-3.75 + i * 0.06, 1.11, 4.42], [0.05, 0.2, 0.012], { mode: 'vtx', subdiv: 2 });
+  b.box('glass', [-3.6, 1.12, 7.22], [0.4, 0.26, 0.2], { mode: 'none' });
+  for (let i = 0; i < 6; i++) b.box(['metalRed', 'metalYellow', 'metalBlue', 'metalGreen'][i % 4], [-3.75 + i * 0.06, 1.11, 7.22], [0.05, 0.2, 0.012], { mode: 'vtx', subdiv: 2 });
   // coffee cup (still warm?) + the note
-  b.cylinder('plasticWhite', [-2.05, 1.0, 4.45], 0.04, 0.12, { segments: 12, radiusTop: 0.046, subdiv: 2 });
-  b.cylinder('plasticBlack', [-2.05, 1.12, 4.45], 0.047, 0.012, { segments: 12, subdiv: 1 });
+  b.cylinder('plasticWhite', [-2.05, 1.0, 7.25], 0.04, 0.12, { segments: 12, radiusTop: 0.046, subdiv: 2 });
+  b.cylinder('plasticBlack', [-2.05, 1.12, 7.25], 0.047, 0.012, { segments: 12, subdiv: 1 });
   {
     const t = signTexture('rulesNote');
     mats.define('noteRules', { map: t, roughness: 0.8 });
-    b.pushEuler(-2.45, 0.998, 4.4, -Math.PI / 2, 0.35, 0, 'YXZ');
+    b.pushEuler(-2.45, 0.998, 7.2, -Math.PI / 2, 0.35, 0, 'YXZ');
     b.quad('noteRules', [0, 0, 0], [1, 0, 0], [0, 1, 0], 0.075, 0.1, { mode: 'vtx', subdiv: 1, uvFit: true, region: 'int' });
     b.pop();
-    ctx.interact({ name: 'rules', pos: new THREE.Vector3(-2.45, 1.0, 4.4), radius: 0.45, prompt: () => '[E] READ NOTE', action: (g) => g.showNote('rules') });
+    ctx.interact({ name: 'rules', pos: new THREE.Vector3(-2.45, 1.0, 7.2), radius: 0.45, prompt: () => '[E] READ NOTE', action: (g) => g.showNote('rules') });
   }
   // candy rack in front of the counter
-  b.box('metalShelf', [-3.0, 0.45, 4.05], [0.9, 0.9, 0.25], { mode: 'vtx', subdiv: 3 });
-  for (const y of [0.25, 0.55, 0.85]) fillRun(-3.42, -2.58, y, 3.94, -1, 0.2, 'x', { kinds: ['candy'], gap: 0.03 });
+  b.box('metalShelf', [-3.0, 0.45, 6.85], [0.9, 0.9, 0.25], { mode: 'vtx', subdiv: 3 });
+  for (const y of [0.25, 0.55, 0.85]) fillRun(-3.42, -2.58, y, 6.74, -1, 0.2, 'x', { kinds: ['candy'], gap: 0.03 });
 
-  // behind the counter: cigarette rack on the partition + phone + clock
-  b.box('metalDark', [-2.4, 1.85, SITE.partitionZ - 0.18], [3.4, 1.3, 0.32], { lm: 16, skip: ['pz'] });
+  // behind the counter: cigarette rack on the south wall + phone + clock
+  b.box('metalDark', [-2.4, 1.85, (SITE.store.z1 - SITE.store.wallT) - 0.18], [3.4, 1.3, 0.32], { lm: 16, skip: ['pz'] });
   for (let row = 0; row < 6; row++) {
     for (let i = 0; i < 50; i++) {
       if (r() < 0.06) continue; // a few empty slots
-      const pos = new THREE.Vector3(-4.0 + i * 0.064, 1.26 + row * 0.205, SITE.partitionZ - 0.33);
+      const pos = new THREE.Vector3(-4.0 + i * 0.064, 1.26 + row * 0.205, (SITE.store.z1 - SITE.store.wallT) - 0.33);
       sets.pBoxes.place(pos, Math.PI, new THREE.Vector3(0.056, 0.088, 0.022), new THREE.Vector3(0, 0, -1));
     }
   }
-  b.box('plasticWhite', [-0.75, 1.55, SITE.partitionZ - 0.04], [0.2, 0.26, 0.08], { mode: 'vtx', subdiv: 4 });
-  b.box('plasticWhite', [-0.75, 1.6, SITE.partitionZ - 0.095], [0.06, 0.22, 0.05], { mode: 'vtx', subdiv: 3 });
-  ctx.interact({ name: 'wallphone', pos: new THREE.Vector3(-0.75, 1.55, SITE.partitionZ - 0.1), radius: 0.45, prompt: () => '[E] PICK UP PHONE', action: (g) => g.events?.wallphone?.() });
+  b.box('plasticWhite', [-0.75, 1.55, (SITE.store.z1 - SITE.store.wallT) - 0.04], [0.2, 0.26, 0.08], { mode: 'vtx', subdiv: 4 });
+  b.box('plasticWhite', [-0.75, 1.6, (SITE.store.z1 - SITE.store.wallT) - 0.095], [0.06, 0.22, 0.05], { mode: 'vtx', subdiv: 3 });
+  ctx.interact({ name: 'wallphone', pos: new THREE.Vector3(-0.75, 1.55, (SITE.store.z1 - SITE.store.wallT) - 0.1), radius: 0.45, prompt: () => '[E] PICK UP PHONE', action: (g) => g.events?.wallphone?.() });
   {
     const cl = signTexture('clock');
     mats.define('clockFace', { map: cl, roughness: 0.3 });
-    b.quad('clockFace', [-4.4, 2.55, SITE.partitionZ - 0.02], [-1, 0, 0], [0, 1, 0], 0.16, 0.16, { mode: 'vtx', subdiv: 2, uvFit: true });
+    b.quad('clockFace', [-4.4, 2.55, (SITE.store.z1 - SITE.store.wallT) - 0.02], [-1, 0, 0], [0, 1, 0], 0.16, 0.16, { mode: 'vtx', subdiv: 2, uvFit: true });
     const cal = signTexture('calendar');
     mats.define('calendarTex', { map: cal, roughness: 0.8 });
-    b.quad('calendarTex', [-0.25 - 0.06, 1.6, 5.4], [0, 0, -1], [0, 1, 0], 0.14, 0.21, { mode: 'vtx', subdiv: 2, uvFit: true });
+    b.quad('calendarTex', [-0.25 - 0.06, 1.6, 8.2], [0, 0, -1], [0, 1, 0], 0.14, 0.21, { mode: 'vtx', subdiv: 2, uvFit: true });
   }
 
   // pendant lamps above the counter (warm domes)
   for (const px of [-1.4, -3.3]) {
     const y = 2.42;
-    b.cylinder('plasticBlack', [px, y + 0.18, 4.55], 0.006, SITE.store.ceilY - y - 0.18, { segments: 4, subdiv: 1 });
-    b.cylinder('metalRed', [px, y, 4.55], 0.25, 0.2, { segments: 20, radiusTop: 0.06, caps: [false, true], subdiv: 2 });
-    b.cylinder('emPendant', [px, y + 0.03, 4.55], 0.07, 0.005, { segments: 16, mode: 'none', caps: [true, false] });
-    b.cylinder('plasticBlack', [px, y + 0.005, 4.55], 0.235, 0.004, { segments: 20, mode: 'vtx', caps: [true, false], subdiv: 1 });
-    ctx.light({ kind: 'point', group: GROUP.STORE, pos: [px, y - 0.04, 4.55], radius: 0.08, color: 0xffa860, intensity: 5.5, axis: [0, -1, 0], lambert: 0.5, cone: [-0.05, 0.35], range: 11, soft: 0.2, glow: { power: 0.8, exterior: false, down: 0.9, color: 0xffb070 } });
+    b.cylinder('plasticBlack', [px, y + 0.18, 7.35], 0.006, SITE.store.ceilY - y - 0.18, { segments: 4, subdiv: 1 });
+    b.cylinder('metalRed', [px, y, 7.35], 0.25, 0.2, { segments: 20, radiusTop: 0.06, caps: [false, true], subdiv: 2 });
+    b.cylinder('emPendant', [px, y + 0.03, 7.35], 0.07, 0.005, { segments: 16, mode: 'none', caps: [true, false] });
+    b.cylinder('plasticBlack', [px, y + 0.005, 7.35], 0.235, 0.004, { segments: 20, mode: 'vtx', caps: [true, false], subdiv: 1 });
+    ctx.light({ kind: 'point', group: GROUP.STORE, pos: [px, y - 0.04, 7.35], radius: 0.08, color: 0xffa860, intensity: 5.5, axis: [0, -1, 0], lambert: 0.5, cone: [-0.05, 0.35], range: 11, soft: 0.2, glow: { power: 0.8, exterior: false, down: 0.9, color: 0xffb070 } });
   }
 
   // ================================================================== CEILING FIXTURES (troffers)
   mats.define('trofferLens', { color: 0xe8e8e8, roughness: 0.3, emissive: 0xffe4c2, emissiveIntensity: 9, group: GROUP.STORE });
   mats.define('trofferLensF', { color: 0xe8e8e8, roughness: 0.3, emissive: 0xf2f6ff, emissiveIntensity: 9, group: GROUP.FLICKER_INT });
-  const tr = [[-3.35, -4.27], [-6.4, -4.27], [-3.35, -1.22], [-6.4, -1.22], [-3.35, 1.83], [-6.4, 1.83]];
+  const tr = [[-3.35, 1.22], [-6.4, 1.22], [-3.35, 4.27], [-6.4, 4.27], [-6.4, 7.32]];
   tr.forEach(([tx, tz], i) => {
     const flick = i === 3;
     b.box('plasticWhite', [tx, SITE.store.ceilY - 0.01, tz], [0.64, 0.02, 1.24], { mode: 'vtx', subdiv: 3, faces: ['ny'] });
@@ -320,47 +340,47 @@ export function buildInterior(ctx) {
   });
   // light bounced off the floor and shelves onto the ceiling / upper walls (the bake is
   // direct-only); on the sales-floor circuit so it goes dark with the store
-  for (const zc of [-3.4, 2.9]) {
-    ctx.light({ kind: 'rect', pos: [-5.0, 0.3, zc], u: [1, 0, 0], v: [0, 0, 1], size: [8.4, 5.8], color: 0xffe0c0, intensity: 4.0, group: GROUP.STORE, axis: [0, 1, 0], lambert: 1.0, cone: [-0.05, 0.2], range: 10, soft: 1.3 });
+  for (const zc of [2.2, 6.9]) {
+    ctx.light({ kind: 'rect', pos: [-5.0, 0.3, zc], u: [1, 0, 0], v: [0, 0, 1], size: [8.4, 4.5], color: 0xffe0c0, intensity: 4.0, group: GROUP.STORE, axis: [0, 1, 0], lambert: 1.0, cone: [-0.05, 0.2], range: 10, soft: 1.3 });
   }
   // exit sign above the entrance (inside)
   {
     const ex = mats.registerEmissive('emExit', emissiveMaterial(0xffffff, 3.0, { map: signTexture('exitSign') }));
-    b.box('plasticWhite', [-0.45, 2.62, 2.6], [0.12, 0.2, 0.42], { mode: 'vtx', subdiv: 2 });
-    b.quad('emExit', [-0.515, 2.62, 2.6], [0, 0, 1], [0, 1, 0], 0.19, 0.09, { mode: 'none', uvFit: true });
-    ctx.light({ kind: 'point', pos: [-0.62, 2.62, 2.6], color: 0x40ff70, intensity: 0.25, radius: 0.05, range: 5, soft: 0.2 });
+    b.box('plasticWhite', [-0.45, 2.62, 2.5], [0.12, 0.2, 0.42], { mode: 'vtx', subdiv: 2 });
+    b.quad('emExit', [-0.515, 2.62, 2.5], [0, 0, 1], [0, 1, 0], 0.19, 0.09, { mode: 'none', uvFit: true });
+    ctx.light({ kind: 'point', pos: [-0.62, 2.62, 2.5], color: 0x40ff70, intensity: 0.25, radius: 0.05, range: 5, soft: 0.2 });
   }
   // security camera dome in the corner
-  b.box('plasticWhite', [-0.6, 2.93, -6.4], [0.14, 0.1, 0.14], { mode: 'vtx', subdiv: 2 });
-  b.cylinder('plasticBlack', [-0.6, 2.82, -6.4], 0.06, 0.08, { segments: 10, subdiv: 1 });
+  b.box('plasticWhite', [-0.6, 2.93, 0.2], [0.14, 0.1, 0.14], { mode: 'vtx', subdiv: 2 });
+  b.cylinder('plasticBlack', [-0.6, 2.82, 0.2], 0.06, 0.08, { segments: 10, subdiv: 1 });
 
-  // ================================================================== COFFEE STATION (north wall)
+  // ================================================================== COFFEE STATION (partition, between the doors)
+  // authored against a north wall (z = -6.7) and turned to face the sales floor from the partition
+  frame({ x: -3.3, z: -3.9, rot: Math.PI / 2 });
   {
-    const z0 = -6.7, d = 0.62, x0 = -8.6, x1 = -5.2;
+    const z0 = -6.7, d = 0.62, x0 = -7.2, x1 = -5.25;
     b.box('laminate', [(x0 + x1) / 2, 0.45, z0 + d / 2], [x1 - x0, 0.9, d], { lm: 18, skip: ['ny', 'nz'] });
     b.box('counterTop', [(x0 + x1) / 2, 0.925, z0 + d / 2], [x1 - x0 + 0.04, 0.05, d + 0.04], { lm: 20 });
     b.boxCollider([(x0 + x1) / 2, 0.5, z0 + d / 2], [x1 - x0, 1, d]);
-    for (const cx of [-8.15, -7.55]) {
-      b.box('plasticBlack', [cx, 1.27, z0 + 0.25], [0.42, 0.65, 0.4], { mode: 'vtx', subdiv: 5 });
-      b.cylinder('emRed', [cx, 0.952, z0 + 0.42], 0.075, 0.006, { segments: 12, mode: 'none' });
-      b.cylinder('glass', [cx, 0.96, z0 + 0.42], 0.07, 0.17, { segments: 12, mode: 'none' });
-    }
-    b.cylinder('plasticWhite', [-6.95, 0.95, z0 + 0.3], 0.045, 0.45, { segments: 10, subdiv: 2 });
-    b.cylinder('plasticWhite', [-6.8, 0.95, z0 + 0.3], 0.055, 0.4, { segments: 10, subdiv: 2 });
-    // microwave + hot dog roller
-    b.box('plasticGrey', [-5.85, 1.12, z0 + 0.28], [0.5, 0.32, 0.4], { mode: 'vtx', subdiv: 4 });
-    b.box('plasticBlack', [-5.92, 1.12, z0 + 0.483], [0.3, 0.22, 0.01], { mode: 'vtx', subdiv: 2 });
-    b.box('steel', [-6.45, 1.02, z0 + 0.32], [0.5, 0.12, 0.38], { mode: 'vtx', subdiv: 3 });
-    for (let i = 0; i < 6; i++) b.cylinder('emBulbDim', [-6.68 + i * 0.09, 1.09, z0 + 0.15], 0.012, 0.32, { segments: 6, mode: 'none' });
-    ctx.light({ kind: 'point', pos: [-6.45, 1.15, z0 + 0.4], color: 0xff7030, intensity: 0.25, radius: 0.15, range: 4, soft: 0.2 });
+    const cx = -6.85;
+    b.box('plasticBlack', [cx, 1.27, z0 + 0.25], [0.42, 0.65, 0.4], { mode: 'vtx', subdiv: 5 });
+    b.cylinder('emRed', [cx, 0.952, z0 + 0.42], 0.075, 0.006, { segments: 12, mode: 'none' });
+    b.cylinder('glass', [cx, 0.96, z0 + 0.42], 0.07, 0.17, { segments: 12, mode: 'none' });
+    b.cylinder('plasticWhite', [-6.4, 0.95, z0 + 0.3], 0.045, 0.45, { segments: 10, subdiv: 2 });
+    b.cylinder('plasticWhite', [-6.27, 0.95, z0 + 0.3], 0.055, 0.4, { segments: 10, subdiv: 2 });
+    // hot dog roller
+    b.box('steel', [-5.75, 1.02, z0 + 0.32], [0.5, 0.12, 0.38], { mode: 'vtx', subdiv: 3 });
+    for (let i = 0; i < 6; i++) b.cylinder('emBulbDim', [-5.98 + i * 0.09, 1.09, z0 + 0.15], 0.012, 0.32, { segments: 6, mode: 'none' });
+    light({ kind: 'point', pos: [-5.75, 1.15, z0 + 0.4], color: 0xff7030, intensity: 0.25, radius: 0.15, range: 4, soft: 0.2 });
     // poster above
     mats.define('posterCoffee', { map: signTexture('poster', { v: 1 }), roughness: 0.5 });
-    b.quad('posterCoffee', [-7.0, 1.95, z0 + 0.32 - 0.31], [1, 0, 0], [0, 1, 0], 0.28, 0.42, { mode: 'vtx', subdiv: 2, uvFit: true });
+    b.quad('posterCoffee', [-6.2, 1.95, z0 + 0.01], [1, 0, 0], [0, 1, 0], 0.28, 0.42, { mode: 'vtx', subdiv: 2, uvFit: true });
   }
+  endFrame();
 
   // ================================================================== ICE CREAM FREEZER (front corner)
   {
-    const x0 = -1.75, x1 = -0.65, z0 = -6.25, z1 = -4.65, h = 0.85;
+    const x0 = -1.75, x1 = -0.65, z0 = 0.25, z1 = 1.85, h = 0.85;
     b.box('metalWhite', [(x0 + x1) / 2, h / 2, (z0 + z1) / 2], [x1 - x0, h, z1 - z0], { mode: 'vtx', subdiv: 5, skip: ['py'] });
     b.quad('glassCooler', [(x0 + x1) / 2, h + 0.005, (z0 + z1) / 2], [1, 0, 0], [0, 0, -1], (x1 - x0) / 2 - 0.04, (z1 - z0) / 2 - 0.04, { mode: 'none' });
     b.quad('emCooler', [(x0 + x1) / 2, h - 0.25, (z0 + z1) / 2], [1, 0, 0], [0, 0, -1], (x1 - x0) / 2 - 0.06, (z1 - z0) / 2 - 0.06, { mode: 'none' });
@@ -368,69 +388,76 @@ export function buildInterior(ctx) {
     b.boxCollider([(x0 + x1) / 2, 0.45, (z0 + z1) / 2], [x1 - x0, 0.9, z1 - z0]);
   }
 
-  // ================================================================== ATM
+  // ================================================================== ATM (north wall)
   {
-    const ax = -7.6, az = SITE.partitionZ - 0.3;
+    const ax = -3.7, az = SITE.store.z0 + SITE.store.wallT + 0.3;
     b.box('metalBlue', [ax, 0.75, az], [0.62, 1.5, 0.55], { mode: 'vtx', subdiv: 5 });
-    const atm = mats.registerEmissive('emATM', emissiveMaterial(0xffffff, 1.4, { map: signTexture('atmScreen') }));
-    b.pushEuler(ax, 1.22, az - 0.29, -0.25, Math.PI, 0);
+    mats.registerEmissive('emATM', emissiveMaterial(0xffffff, 1.4, { map: signTexture('atmScreen') }));
+    b.pushEuler(ax, 1.22, az + 0.29, -0.25, 0, 0);
     b.quad('emATM', [0, 0, 0], [1, 0, 0], [0, 1, 0], 0.16, 0.12, { mode: 'none', uvFit: true });
     b.pop();
-    b.box('plasticBlack', [ax, 0.98, az - 0.3], [0.3, 0.08, 0.1], { mode: 'vtx', subdiv: 2 });
-    ctx.light({ kind: 'point', pos: [ax, 1.25, az - 0.5], color: 0x7ab0ff, intensity: 0.3, radius: 0.1, range: 4, soft: 0.3 });
+    b.box('plasticBlack', [ax, 0.98, az + 0.3], [0.3, 0.08, 0.1], { mode: 'vtx', subdiv: 2 });
+    ctx.light({ kind: 'point', pos: [ax, 1.25, az + 0.5], color: 0x7ab0ff, intensity: 0.3, radius: 0.1, range: 4, soft: 0.3 });
     b.boxCollider([ax, 0.75, az], [0.65, 1.5, 0.6]);
   }
 
   // ================================================================== ENTRANCE: mat, wet floor sign, trash can
-  b.box('rubber', [-1.15, 0.005, 2.6], [1.5, 0.01, 1.7], { mode: 'vtx', subdiv: 2, region: 'int' });
+  b.box('rubber', [-1.15, 0.005, 2.55], [1.5, 0.01, 1.2], { mode: 'vtx', subdiv: 2, region: 'int' });
   {
     // yellow A-frame wet floor sign
-    b.pushTRS(-2.4, 0, 1.15, 0.5);
+    b.pushTRS(-2.55, 0, 1.45, 0.5);
     for (const s of [1, -1]) {
       b.pushEuler(0, 0.32, s * 0.09, s * 0.25, 0, 0);
       b.box('metalYellow', [0, 0, 0], [0.3, 0.64, 0.015], { mode: 'vtx', subdiv: 4 });
       b.pop();
     }
     b.pop();
-    b.circleCollider([-2.4, 0, 1.15], 0.25, 0, 0.7);
+    b.circleCollider([-2.55, 0, 1.45], 0.25, 0, 0.7);
   }
-  b.cylinder('plasticGrey', [-0.75, 0, 0.75], 0.24, 0.75, { segments: 14, subdiv: 3 });
-  b.circleCollider([-0.75, 0, 0.75], 0.28, 0, 0.8);
+  b.cylinder('plasticGrey', [-0.7, 0, 3.45], 0.24, 0.75, { segments: 14, subdiv: 3 });
+  b.circleCollider([-0.7, 0, 3.45], 0.28, 0, 0.8);
 
   // ================================================================== WINDOW COUNTER (behind the glass)
   // a long wooden ledge counter right behind the storefront glass with a few things on it, and
   // an orange-shaded pendant over it -- what the reference shows through the windows
   {
-    const x0 = -1.0, x1 = -0.36, z0 = -4.2, z1 = 0.3, hc = 0.94;
+    const x0 = -1.0, x1 = -0.36, z0 = 3.75, z1 = 5.9, hc = 0.94;
     const xc = (x0 + x1) / 2, zc = (z0 + z1) / 2;
     b.region = 'int';
     b.box('woodDark', [xc, hc / 2, zc], [x1 - x0 - 0.06, hc - 0.05, z1 - z0], { lm: 16, skip: ['ny'] });
     b.box('laminate', [xc, hc - 0.02, zc], [x1 - x0 + 0.04, 0.045, z1 - z0 + 0.06], { lm: 18 });
     b.boxCollider([xc, 0.5, zc], [x1 - x0, 1.0, z1 - z0]);
     // old cash register
-    b.box('plasticBlack', [xc, hc + 0.1, -2.9], [0.36, 0.16, 0.4], { mode: 'vtx', subdiv: 3 });
-    b.pushEuler(xc + 0.02, hc + 0.22, -2.9, 0, 0, -0.35);
+    b.box('plasticBlack', [xc, hc + 0.1, 4.3], [0.36, 0.16, 0.4], { mode: 'vtx', subdiv: 3 });
+    b.pushEuler(xc + 0.02, hc + 0.22, 4.3, 0, 0, -0.35);
     b.box('metalCream', [0, 0, 0], [0.26, 0.12, 0.36], { mode: 'vtx', subdiv: 3 });
     b.pop();
-    b.box('plasticBlack', [xc - 0.08, hc + 0.36, -2.9], [0.05, 0.12, 0.22], { mode: 'vtx', subdiv: 2 });
+    b.box('plasticBlack', [xc - 0.08, hc + 0.36, 4.3], [0.05, 0.12, 0.22], { mode: 'vtx', subdiv: 2 });
     // jars, napkin box, paper stack, a mug
     for (let i = 0; i < 4; i++) {
-      b.cylinder('glass', [xc + (r() - 0.5) * 0.18, hc, -1.6 + i * 0.16], 0.055, 0.17 + r() * 0.06, { segments: 12, mode: 'none' });
-      b.cylinder('cardboard', [xc + (r() - 0.5) * 0.18, hc + 0.002, -1.6 + i * 0.16], 0.05, 0.11, { segments: 10, subdiv: 1 });
+      b.cylinder('glass', [xc + (r() - 0.5) * 0.18, hc, 4.75 + i * 0.16], 0.055, 0.17 + r() * 0.06, { segments: 12, mode: 'none' });
+      b.cylinder('cardboard', [xc + (r() - 0.5) * 0.18, hc + 0.002, 4.75 + i * 0.16], 0.05, 0.11, { segments: 10, subdiv: 1 });
     }
-    b.box('plasticWhite', [xc, hc + 0.05, -0.6], [0.22, 0.1, 0.14], { mode: 'vtx', subdiv: 2 });
-    b.box('cardboard', [xc, hc + 0.04, -0.05], [0.3, 0.08, 0.4], { mode: 'vtx', subdiv: 2 });
-    b.cylinder('porcelain', [xc - 0.1, hc, -3.6], 0.045, 0.1, { segments: 12, subdiv: 1 });
+    b.box('plasticWhite', [xc, hc + 0.05, 5.42], [0.22, 0.1, 0.14], { mode: 'vtx', subdiv: 2 });
+    b.box('cardboard', [xc, hc + 0.04, 5.68], [0.3, 0.08, 0.36], { mode: 'vtx', subdiv: 2 });
+    b.cylinder('porcelain', [xc - 0.1, hc, 4.0], 0.045, 0.1, { segments: 12, subdiv: 1 });
     // pendant over the ledge
-    const py = 2.35, pz = -2.0;
+    const py = 2.35, pz = 4.8;
     b.cylinder('plasticBlack', [xc, py + 0.18, pz], 0.006, SITE.store.ceilY - py - 0.18, { segments: 4, subdiv: 1 });
     b.cylinder('metalYellow', [xc, py, pz], 0.27, 0.2, { segments: 20, radiusTop: 0.07, caps: [false, true], subdiv: 2 });
     b.cylinder('emPendant', [xc, py + 0.03, pz], 0.08, 0.005, { segments: 16, mode: 'none', caps: [true, false] });
     ctx.light({ kind: 'point', group: GROUP.STORE, pos: [xc, py - 0.05, pz], radius: 0.08, color: 0xffa860, intensity: 4.5, axis: [0, -1, 0], lambert: 0.5, cone: [-0.05, 0.35], range: 10, soft: 0.2, glow: { power: 0.7, exterior: false, down: 0.9, color: 0xffb070 } });
+    // red diner stools along the ledge (reference)
+    for (const sz of [4.15, 4.85, 5.55]) {
+      b.cylinder('steel', [xc - 0.85, 0.0, sz], 0.16, 0.03, { segments: 14, subdiv: 1 });
+      b.cylinder('chrome', [xc - 0.85, 0.03, sz], 0.028, 0.6, { segments: 8, subdiv: 2 });
+      b.cylinder('metalRed', [xc - 0.85, 0.63, sz], 0.19, 0.09, { segments: 18, subdiv: 2 });
+      b.circleCollider([xc - 0.85, 0, sz], 0.2, 0, 0.8);
+    }
   }
 
   // window posters (inside, facing out) + paper backs
-  const posters = [[4.1, 1.55, -1], [5.8, 1.5, 4]];
+  const posters = [[1.6, 1.55, -1], [5.6, 1.5, 4]];
   posters.forEach(([z, y, v], i) => {
     const key = 'poster' + i;
     const tex = v < 0 ? signTexture('missing') : signTexture('poster', { v });
@@ -451,12 +478,13 @@ export function buildInterior(ctx) {
     mats.define('closedSign', { map: t, roughness: 0.55 });
   }
   b.region = 'int';
-  b.quad('closedSign', [-0.3, 1.72, 2.62], [0, 0, -1], [0, 1, 0], 0.22, 0.11, { mode: 'vtx', subdiv: 2, uvFit: true });
-  b.quad('closedSign', [-0.302, 1.72, 2.62], [0, 0, 1], [0, 1, 0], 0.22, 0.11, { mode: 'vtx', subdiv: 2, uvFit: true, uvFlipU: true });
-  for (const dz of [-0.16, 0.16]) b.cylinder('plasticBlack', [-0.3, 1.83, 2.62 + dz], 0.003, 0.5, { segments: 4, subdiv: 1 });
+  b.quad('closedSign', [-0.3, 1.72, 2.5], [0, 0, -1], [0, 1, 0], 0.22, 0.11, { mode: 'vtx', subdiv: 2, uvFit: true });
+  b.quad('closedSign', [-0.302, 1.72, 2.5], [0, 0, 1], [0, 1, 0], 0.22, 0.11, { mode: 'vtx', subdiv: 2, uvFit: true, uvFlipU: true });
+  for (const dz of [-0.16, 0.16]) b.cylinder('plasticBlack', [-0.3, 1.83, 2.5 + dz], 0.003, 0.5, { segments: 4, subdiv: 1 });
 
   // ================================================================== BACK AREA
   b.region = 'back';
+  frame(SITE.backXf);
   // --- stockroom shelving with boxes
   const rack = (x0, x1, z, depth, facing) => {
     const L = x1 - x0, xc = (x0 + x1) / 2;
@@ -496,15 +524,15 @@ export function buildInterior(ctx) {
     b.pushTRS(bx - 0.12, 1.55, bz + 0.25, -1.9);
     b.box('steel', [0.24, 0, 0], [0.48, 0.78, 0.012], { mode: 'vtx', subdiv: 4 });
     b.pop();
-    ctx.breakerPos = new THREE.Vector3(bx - 0.15, 1.55, bz);
+    ctx.breakerPos = xv(new THREE.Vector3(bx - 0.15, 1.55, bz));
     ctx.interact({ name: 'breaker', pos: ctx.breakerPos.clone(), radius: 0.5, prompt: (g) => (g.world.groupLevels[GROUP.STORE] > 0.5 ? '[E] CUT POWER (SALES FLOOR)' : '[E] RESET BREAKER'), action: (g) => g.events?.breaker?.() });
   }
   // bare bulb (stockroom)
   b.cylinder('plasticBlack', [-3.4, 2.75, 10.4], 0.005, 0.25, { segments: 4, subdiv: 1 });
   b.cylinder('emBulbDim', [-3.4, 2.68, 10.4], 0.035, 0.08, { segments: 10, mode: 'none' });
-  ctx.light({ kind: 'point', pos: [-3.4, 2.66, 10.4], radius: 0.04, color: 0xffc890, intensity: 1.2, range: 10, soft: 0.1, glow: { power: 0.25, exterior: false, down: 0.3, color: 0xffa050 } });
+  light({ kind: 'point', pos: [-3.4, 2.66, 10.4], radius: 0.04, color: 0xffc890, intensity: 1.2, range: 10, soft: 0.1, glow: { power: 0.25, exterior: false, down: 0.3, color: 0xffa050 } });
   // fill from the bulb bounce
-  ctx.light({ kind: 'point', pos: [-3.4, 0.5, 10.4], color: 0x8a7a68, intensity: 0.35, axis: [0, 1, 0], lambert: 1, cone: [-0.1, 0.2], range: 8, radius: 0.5, soft: 1 });
+  light({ kind: 'point', pos: [-3.4, 0.5, 10.4], color: 0x8a7a68, intensity: 0.35, axis: [0, 1, 0], lambert: 1, cone: [-0.1, 0.2], range: 8, radius: 0.5, soft: 1 });
 
   // --- office: desk, CRT monitors, chair, filing cabinet, safe, desk lamp, logbook
   {
@@ -514,22 +542,22 @@ export function buildInterior(ctx) {
     b.boxCollider([-9.25, 0.4, 12.4], [0.8, 0.8, 1.85]);
     for (const [mz, s] of [[11.9, 1], [12.75, 1]]) {
       b.box('plasticGrey', [-9.35, 0.98, mz], [0.4, 0.38, 0.42], { mode: 'vtx', subdiv: 5 });
-      ctx.cctvScreens.push({ pos: [-9.148, 0.99, mz], normal: [1, 0, 0], w: 0.3, h: 0.24, region: 'back' });
+      ctx.cctvScreens.push({ pos: xp(-9.148, 0.99, mz), normal: xd(1, 0, 0), w: 0.3, h: 0.24, region: 'back' });
     }
-    ctx.light({ kind: 'rect', pos: [-9.0, 0.99, 12.33], u: [0, 0, 1], v: [0, 1, 0], size: [1.2, 0.3], color: 0xa8c8ff, intensity: 0.5, axis: [1, 0, 0], lambert: 1, cone: [-0.05, 0.2], range: 5, soft: 0.3 });
+    light({ kind: 'rect', pos: [-9.0, 0.99, 12.33], u: [0, 0, 1], v: [0, 1, 0], size: [1.2, 0.3], color: 0xa8c8ff, intensity: 0.5, axis: [1, 0, 0], lambert: 1, cone: [-0.05, 0.2], range: 5, soft: 0.3 });
     b.box('plasticBlack', [-9.0, 0.775, 12.35], [0.18, 0.025, 0.45], { mode: 'vtx', subdiv: 2 });
     // desk lamp
     b.cylinder('plasticBlack', [-9.45, 0.76, 13.15], 0.08, 0.02, { segments: 10, subdiv: 1 });
     b.cylinder('plasticBlack', [-9.45, 0.78, 13.15], 0.01, 0.38, { segments: 6, subdiv: 1 });
     b.cylinder('metalGreen', [-9.38, 1.08, 13.15], 0.11, 0.12, { segments: 14, radiusTop: 0.04, subdiv: 1 });
     b.cylinder('emBulbWarm', [-9.38, 1.075, 13.15], 0.06, 0.005, { segments: 10, mode: 'none' });
-    ctx.light({ kind: 'point', pos: [-9.38, 1.04, 13.15], color: 0xffb070, intensity: 0.9, radius: 0.03, axis: [0, -1, 0], lambert: 0.6, cone: [0.0, 0.3], range: 6, soft: 0.1 });
+    light({ kind: 'point', pos: [-9.38, 1.04, 13.15], color: 0xffb070, intensity: 0.9, radius: 0.03, axis: [0, -1, 0], lambert: 0.6, cone: [0.0, 0.3], range: 6, soft: 0.1 });
     // logbook on desk
     mats.define('logbookTex', { map: signTexture('logbook'), roughness: 0.8 });
     b.pushEuler(-9.1, 0.762, 12.95, -Math.PI / 2, 0.2, 0, 'YXZ');
     b.quad('logbookTex', [0, 0, 0], [1, 0, 0], [0, 1, 0], 0.16, 0.12, { mode: 'vtx', subdiv: 1, uvFit: true });
     b.pop();
-    ctx.interact({ name: 'logbook', pos: new THREE.Vector3(-9.1, 0.8, 12.95), radius: 0.45, prompt: () => '[E] READ LOGBOOK', action: (g) => g.showNote('logbook') });
+    ctx.interact({ name: 'logbook', pos: xv(new THREE.Vector3(-9.1, 0.8, 12.95)), radius: 0.45, prompt: () => '[E] READ LOGBOOK', action: (g) => g.showNote('logbook') });
     // chair
     b.cylinder('plasticBlack', [-8.45, 0.05, 12.4], 0.28, 0.04, { segments: 5, subdiv: 1 });
     b.cylinder('steel', [-8.45, 0.08, 12.4], 0.025, 0.36, { segments: 6, subdiv: 1 });
@@ -579,8 +607,10 @@ export function buildInterior(ctx) {
     // flickering vanity fixture
     b.box('metalWhite', [-9.65, 2.15, 7.6], [0.08, 0.08, 0.7], { mode: 'vtx', subdiv: 3 });
     b.box('trofferLensF', [-9.6, 2.12, 7.6], [0.02, 0.05, 0.62], { mode: 'none' });
-    ctx.light({ kind: 'tube', a: [-9.52, 2.1, 7.3], b: [-9.52, 2.1, 7.9], color: 0xe8f0ff, intensity: 2.2, group: GROUP.FLICKER_INT, lambert: 0.2, range: 8, soft: 0.2 });
+    light({ kind: 'tube', a: [-9.52, 2.1, 7.3], b: [-9.52, 2.1, 7.9], color: 0xe8f0ff, intensity: 2.2, group: GROUP.FLICKER_INT, lambert: 0.2, range: 8, soft: 0.2 });
   }
+
+  endFrame();
 
   // ---------------------------------------------------------------- finalize atlas cell attributes
   for (const s of Object.values(sets)) {

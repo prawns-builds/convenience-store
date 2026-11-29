@@ -20,8 +20,8 @@ export class CCTV {
       return c;
     };
     this.cams = [
-      mk([0.45, 3.9, -6.6], [9, 0.5, 2.5], 70),       // front lot / pumps
-      mk([-0.7, 2.82, -6.35], [-6, 0.6, 3.5], 74),     // sales floor
+      mk([0.4, 3.15, -0.25], [8.5, 0.5, 3.0], 70),     // front lot / pumps (under the porch eave)
+      mk([-0.7, 2.82, 0.25], [-7, 0.6, 6.5], 74),      // sales floor
     ];
     this.labels = ['CAM 1  PUMPS', 'CAM 2  SALES FLR'];
     this.overlay = document.createElement('canvas');

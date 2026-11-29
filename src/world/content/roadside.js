@@ -91,7 +91,7 @@ export function buildRoadside(ctx) {
     const m = new THREE.Matrix4().makeTranslation(SITE.streetPoleX, 0, z);
     poles.add(m, new THREE.Vector3(SITE.streetPoleX + 0.3, 3, z), new THREE.Vector3(1, 0, 0));
     lenses.add(m);
-    if (Math.abs(z - 8) < 1 || Math.abs(z + 24) < 1) {
+    if (k === 0 || k === 1) { // the two lamps either side of the station are baked
       ctx.light({ kind: 'point', pos: [SITE.streetHeadX + 0.1, SITE.streetH - 0.12, z], radius: 0.18, color: 0xffcf9e, intensity: 110, axis: [0, -1, 0], lambert: 0.6, cone: [0.25, 0.55], range: 34, soft: 0.5 });
     }
     ctx.glows.push({ pos: new THREE.Vector3(SITE.streetHeadX + 0.1, SITE.streetH - 0.25, z), color: new THREE.Color(0xf6dccf), power: 6.5, exterior: true, down: 0.85, group: -1 });

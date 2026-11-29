@@ -88,12 +88,12 @@ export function buildCanopy(ctx) {
     pump(b, ix - 0.86, iz + 0.25, 0);
     barrel(b, ix + 0.06, iz + 0.92, 0.18, i === 0 ? ['metalDark', 'metalWhite'] : ['metalGreen', 'metalWhite']);
   }
-  // barrel near the store corner under canopy (like reference)
-  barrel(b, 0.65, -4.9, 0.0, ['metalDark', 'metalWhite']);
+  // barrel on the walkway between the ICE chest and the bench (reference)
+  barrel(b, 0.6, 6.45, 0.0, ['metalDark', 'metalWhite']);
 
   // fluorescent tube fixtures (bare tubes in channel housings)
   const fixtures = [
-    [4.8, -8.2, 'dead'], [9.6, -8.2, 'flicker'], [4.8, -2.4, 'on'], [9.6, -2.4, 'on'], [4.8, 3.2, 'on'], [9.6, 3.2, 'on'],
+    [4.5, -8.2, 'dead'], [8.9, -8.2, 'flicker'], [4.5, -2.4, 'on'], [8.9, -2.4, 'on'], [4.5, 3.2, 'on'], [8.9, 3.2, 'on'],
   ];
   for (const [fx, fz, state] of fixtures) {
     const y = C.y0 - 0.06;
@@ -115,7 +115,7 @@ export function buildCanopy(ctx) {
   }
   // fill: light bounced from the lit concrete back onto the canopy underside, pumps and the
   // storefront (the bake is direct-only). Broad, soft, cosine-weighted emitters near the ground.
-  for (const [fx, fz] of [[4.6, -7.2], [9.4, -7.2], [4.6, -1.6], [9.4, -1.6], [4.6, 3.6], [9.4, 3.6]]) {
+  for (const [fx, fz] of [[4.4, -7.2], [8.7, -7.2], [4.4, -1.6], [8.7, -1.6], [4.4, 3.6], [8.7, 3.6]]) {
     ctx.light({ kind: 'point', pos: [fx, 0.55, fz], color: 0x8e8c86, intensity: 30.0, axis: [0, 1, 0], lambert: 1.0, cone: [0.15, 0.45], range: 15, radius: 1.4, soft: 1.6 });
   }
 }

@@ -8,6 +8,7 @@ import { CCTV } from './CCTV.js';
 import { Events } from './Events.js';
 import { AudioEngine } from '../audio/Audio.js';
 import { Traffic } from '../world/Traffic.js';
+import { SITE } from '../world/site.js';
 
 const NOTES = {
   rules: `NIGHT SHIFT RULES
@@ -64,19 +65,20 @@ export class Game {
     const p = this.params;
     if (p.has('flash')) this.flashlight.on = true;
     if (p.has('blackout')) { this.world.setGroupLevel(GROUP.STORE, 0); this.world.setGroupLevel(GROUP.LAMP, 0); }
-    if (!p.has('cam')) this.player.setPose(15.25, 1.52, 24.75, THREE.MathUtils.degToRad(22), THREE.MathUtils.degToRad(-1)); // reference opening shot: lot edge by the road, store and canopy ahead, street lights receding right
+    if (!p.has('cam')) this.player.setPose(7.75, 1.7, 16.85, THREE.MathUtils.degToRad(15.8), THREE.MathUtils.degToRad(2)); // reference opening shot: south of the lot, store corner left, canopy ahead, street lights receding right
     // rain + its light set (exterior static lights + street light heads)
     this.rain = new Rain(this.world.scene, this.quality);
     this.dust = new Dust(this.world.scene, this.quality);
     const rl = [];
     for (const L of this.world.lights) {
       const pos = L.pos;
-      const inStore = pos.x > -10 && pos.x < 0.05 && pos.z > -7 && pos.z < 15 && pos.y < 4.4;
+      const S = SITE.store;
+      const inStore = pos.x > S.x0 && pos.x < S.x1 + 0.05 && pos.z > S.z0 && pos.z < S.z1 && pos.y < 4.4;
       if (inStore || L.group === GROUP.STORE || L.group === GROUP.FLICKER_INT) continue;
       if (L.intensity < 4) continue;
       rl.push({ pos, color: L.color, group: L.group, exteriorRain: true, rainRange: L.range > 25 ? 26 : 14, rainPower: L.intensity * (L.range > 25 ? 0.05 : 0.09) });
     }
-    for (let k = -3; k <= 3; k++) rl.push({ pos: new THREE.Vector3(20.9, 8.4, 8 + k * 32), color: new THREE.Color(0xffcf9e), exteriorRain: true, rainRange: 26, rainPower: 5.5 });
+    for (let k = -3; k <= 3; k++) rl.push({ pos: new THREE.Vector3(SITE.streetHeadX + 0.1, 8.4, SITE.streetZ0 + k * SITE.streetSpacing), color: new THREE.Color(0xffcf9e), exteriorRain: true, rainRange: 26, rainPower: 5.5 });
     this.rain.setLights(rl);
     this.cctv = new CCTV(this, this.world.ctx.cctvScreens ?? []);
     this.traffic = new Traffic(this);
