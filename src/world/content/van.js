@@ -7,7 +7,7 @@ import { signTexture } from '../../gfx/CanvasTextures.js';
 // lamps, dark wheel arches. Vertex-lit.
 export function buildVan(ctx) {
   const { b, mats } = ctx;
-  const X = 4.9, Z = -6.0, ROT = 0; // nose toward -z; parked out from the windows, past the bench
+  const X = 4.4, Z = -6.0, ROT = 0; // nose toward -z; parked out from the windows, past the bench
   b.pushTRS(X, 0, Z, ROT);
   const W = 2.0;
   const yB = 0.44;           // body bottom (above the sills)

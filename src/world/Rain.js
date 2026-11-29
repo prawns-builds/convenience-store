@@ -42,7 +42,7 @@ vec3 dropLight(vec3 p, vec3 viewDir) {
 bool roofed(vec3 p) {
   if (p.y < 0.0) return true;
   if (p.x > -10.1 && p.x < 0.15 && p.z > -7.1 && p.z < 15.1 && p.y < 4.8) return true;   // store
-  if (p.x > -0.1 && p.x < 14.65 && p.z > -10.65 && p.z < 6.55 && p.y < 4.6) return true;  // canopy
+  if (p.x > -0.1 && p.x < 11.15 && p.z > -10.65 && p.z < 6.55 && p.y < 4.6) return true;  // canopy
   return false;
 }
 `;

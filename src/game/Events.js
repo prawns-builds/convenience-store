@@ -32,12 +32,12 @@ export class Events {
     // figure (shared dark material, faintly lit by flashlight)
     const mat = new THREE.MeshStandardMaterial({ color: 0x050505, roughness: 0.9 });
     this.figRoad = makeFigure(mat);
-    this.figRoad.position.set(27.2, 0, 9.0);
+    this.figRoad.position.set(22.9, 0, 9.0);
     this.figRoad.rotation.y = -Math.PI / 2 + 0.4;
     this.figRoad.visible = false;
     W.scene.add(this.figRoad);
     this.figPump = makeFigure(mat);
-    this.figPump.position.set(12.35, 0.0, 1.0);
+    this.figPump.position.set(8.75, 0.0, 1.0);
     this.figPump.rotation.y = Math.PI / 2 + 0.25;
     this.figPump.visible = false;
     W.scene.add(this.figPump);
@@ -85,7 +85,7 @@ export class Events {
     const cam = this.g.camera;
     const cp = cam.position;
     const fwd = new THREE.Vector3(0, 0, -1).applyQuaternion(cam.quaternion);
-    const cands = [[12.55, 2.6], [12.55, 0.9], [9.85, 0.9], [9.85, 2.7], [13.6, 1.8], [12.6, -0.6], [9.8, -0.6]];
+    const cands = [[8.95, 2.9], [8.95, 0.7], [5.9, 0.6], [5.9, 3.0], [10.0, 1.8], [9.0, -0.8], [5.9, -0.9]];
     let best = null, bestDot = 0.55;
     for (const [x, z] of cands) {
       const to = new THREE.Vector3(x, 1.4, z).sub(cp);
@@ -253,7 +253,7 @@ export class Events {
 
   van() {
     const g = this.g;
-    g.audio?.play('static', new THREE.Vector3(4.9, 1.4, -7.4));
+    g.audio?.play('static', new THREE.Vector3(4.4, 1.4, -7.4));
     g.hud.subtitle('Keys still in the ignition. The radio is on — nothing but static on 1180 AM.', 5);
   }
 

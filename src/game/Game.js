@@ -64,7 +64,7 @@ export class Game {
     const p = this.params;
     if (p.has('flash')) this.flashlight.on = true;
     if (p.has('blackout')) { this.world.setGroupLevel(GROUP.STORE, 0); this.world.setGroupLevel(GROUP.LAMP, 0); }
-    if (!p.has('cam')) this.player.setPose(12.0, 1.52, 25.0, THREE.MathUtils.degToRad(17), THREE.MathUtils.degToRad(-1)); // reference opening shot: lot edge by the road, store and canopy ahead, street lights receding right
+    if (!p.has('cam')) this.player.setPose(15.25, 1.52, 24.75, THREE.MathUtils.degToRad(22), THREE.MathUtils.degToRad(-1)); // reference opening shot: lot edge by the road, store and canopy ahead, street lights receding right
     // rain + its light set (exterior static lights + street light heads)
     this.rain = new Rain(this.world.scene, this.quality);
     this.dust = new Dust(this.world.scene, this.quality);
@@ -76,7 +76,7 @@ export class Game {
       if (L.intensity < 4) continue;
       rl.push({ pos, color: L.color, group: L.group, exteriorRain: true, rainRange: L.range > 25 ? 26 : 14, rainPower: L.intensity * (L.range > 25 ? 0.05 : 0.09) });
     }
-    for (let k = -3; k <= 3; k++) rl.push({ pos: new THREE.Vector3(25.2, 8.4, 8 + k * 32), color: new THREE.Color(0xffcf9e), exteriorRain: true, rainRange: 26, rainPower: 5.5 });
+    for (let k = -3; k <= 3; k++) rl.push({ pos: new THREE.Vector3(20.9, 8.4, 8 + k * 32), color: new THREE.Color(0xffcf9e), exteriorRain: true, rainRange: 26, rainPower: 5.5 });
     this.rain.setLights(rl);
     this.cctv = new CCTV(this, this.world.ctx.cctvScreens ?? []);
     this.traffic = new Traffic(this);

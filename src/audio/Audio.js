@@ -379,7 +379,7 @@ export class AudioEngine {
     }
     // environment mix: inside / under canopy / open
     const inside = this._isInside(p) ? 1 : 0;
-    const under = !inside && p.x > 0 && p.x < 14.5 && p.z > -10.5 && p.z < 6.4 ? 1 : 0;
+    const under = !inside && p.x > 0 && p.x < 11.0 && p.z > -10.5 && p.z < 6.4 ? 1 : 0;
     this.inside += (inside - this.inside) * Math.min(1, dt * 3);
     this.under += (under - this.under) * Math.min(1, dt * 3);
     const out = 1 - this.inside;

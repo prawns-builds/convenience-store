@@ -6,12 +6,12 @@ export const SITE = {
   greenDoor: { z0: 13.0, z1: 14.0, h: 2.15 },
   windows: [[-6.4, 1.6], [3.6, 6.4]],
   kneeH: 0.72, windowTop: 2.7,
-  canopy: { x0: 0, x1: 14.5, z0: -10.5, z1: 6.4, y0: 4.35, slab: 0.22, fasciaH: 1.1 },
-  pillars: [[11.2, -6.2], [11.2, 1.8]],
-  islands: [[11.2, -6.2], [11.2, 1.8]],
-  road: { x0: 24.2, x1: 31.6, center: 27.9 },
-  streetPoleX: 22.9, streetHeadX: 25.1, streetH: 8.6, streetZ0: 8, streetSpacing: 32,
-  lot: { x0: -2, x1: 22.6, z0: -30, z1: 34 },
+  canopy: { x0: 0, x1: 11.0, z0: -10.5, z1: 6.4, y0: 4.35, slab: 0.22, fasciaH: 1.1 },
+  pillars: [[7.6, -6.2], [7.6, 1.8]],
+  islands: [[7.6, -6.2], [7.6, 1.8]],
+  road: { x0: 19.9, x1: 27.3, center: 23.6 },
+  streetPoleX: 18.6, streetHeadX: 20.8, streetH: 8.6, streetZ0: 8, streetSpacing: 32,
+  lot: { x0: -2, x1: 18.3, z0: -30, z1: 34 },
   groundRegion: { x0: -20, z0: -56, x1: 52, z1: 44 },
 };
 

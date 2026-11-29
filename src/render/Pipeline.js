@@ -29,7 +29,7 @@ export class Pipeline {
       exposureBias: 1.0, saturation: 0.86,
       lift: new THREE.Vector3(0.0026, 0.0029, 0.0028), gain: new THREE.Vector3(1.0, 1.0, 1.0),
       motionBlur: 0.0,
-      key: 0.027, minExp: 0.4, maxExp: 2.4,
+      key: 0.025, minExp: 0.4, maxExp: 2.4,
       flash: 0, glitch: 0, fade: 0, lightning: 0, glowGain: 3.2,
     };
     this.glows = [];

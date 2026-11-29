@@ -30,7 +30,7 @@ export const G = {
   uResolution: { value: new THREE.Vector2(1, 1) },
   uNoiseTex: { value: null },
   // street lights (analytic, ground only)
-  uStreetZ0: { value: 8 }, uStreetSpacing: { value: 32 }, uStreetX: { value: 25.2 }, uStreetH: { value: 8.6 },
+  uStreetZ0: { value: 8 }, uStreetSpacing: { value: 32 }, uStreetX: { value: 20.9 }, uStreetH: { value: 8.6 },
   uStreetColor: { value: new THREE.Vector3(1.0, 0.62, 0.32) }, uStreetI: { value: 85 },
   uStreetSkipA: { value: 0 }, uStreetSkipB: { value: -1 },
   uRain: { value: 1 },

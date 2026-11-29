@@ -9,7 +9,7 @@ export const MATS = {
   concrete: { tex: 'concrete', color: 0xb0aca4, porosity: 0.7, wetRough: 0.2, grime: 0.25 },
   concreteDark: { tex: 'concrete', color: 0x77736c, porosity: 0.7, wetRough: 0.2, grime: 0.3 },
   curb: { tex: 'concrete', color: 0xb8b2a2, porosity: 0.6, wetRough: 0.2, grime: 0.35 },
-  stuccoWall: { tex: 'stucco', paint: 0x938f7b, porosity: 0.6, wetRough: 0.3, grime: 0.38, streaks: true },
+  stuccoWall: { tex: 'stucco', paint: 0x7d7a6a, porosity: 0.6, wetRough: 0.3, grime: 0.38, streaks: true },
   stuccoDark: { tex: 'stucco', paint: 0x5f5e52, porosity: 0.6, wetRough: 0.3, grime: 0.4, streaks: true },
   stuccoBand: { tex: 'stucco', paint: 0x3b574b, porosity: 0.5, wetRough: 0.25, grime: 0.3, streaks: true },
   stuccoRear: { tex: 'stucco', paint: 0x83806e, porosity: 0.6, wetRough: 0.3, grime: 0.45, streaks: true },
@@ -243,11 +243,11 @@ export function makeGroundMaterial(tex) {
       vec4 nzH = texture2D(uNoiseTex, P * 0.29 + 0.11);
       float edgeN = (nzM.g - 0.5) * 1.4 + (nzH.r - 0.5) * 0.6;
       // region distances (negative = inside)
-      float dRoad = abs(P.x - 27.9) - 3.7;
-      float dLot = min(sdBox2(P, vec2(10.3, 2.0), vec2(12.3, 32.0)), sdBox2(P, vec2(-5.0, 4.0), vec2(7.0, 13.0)));
+      float dRoad = abs(P.x - 23.6) - 3.7;
+      float dLot = min(sdBox2(P, vec2(8.15, 2.0), vec2(10.15, 32.0)), sdBox2(P, vec2(-5.0, 4.0), vec2(7.0, 13.0)));
       float wRoad = 1.0 - smoothstep(-0.05, 0.12, dRoad + edgeN * 0.08);
       float wLot = 1.0 - smoothstep(-0.3, 0.3, dLot + edgeN * 0.9);
-      float dShoulder = abs(P.x - 27.9) - 5.6;
+      float dShoulder = abs(P.x - 23.6) - 5.6;
       float wGravel = (1.0 - smoothstep(-0.4, 0.5, dShoulder + edgeN * 0.8)) * (1.0 - wRoad);
       wLot *= (1.0 - wRoad);
       wGravel *= (1.0 - wLot);
@@ -267,7 +267,7 @@ export function makeGroundMaterial(tex) {
       float slabTone = 0.82 + 0.3 * hash12(sid);
       float patchM = smoothstep(0.62, 0.66, nzL.g * 0.8 + nzM.r * 0.35) ;
       // the lot apron by the highway is old broken asphalt, darker than the concrete slabs
-      patchM = max(patchM, smoothstep(14.6, 16.4, P.x + edgeN * 1.5));
+      patchM = max(patchM, smoothstep(11.1, 12.9, P.x + edgeN * 1.5));
       vec3 lotCol = aC.rgb * slabTone * vec3(0.3, 0.292, 0.275);
       float lotRough = aC.a;
       vec3 lotN = nC.rgb;
@@ -281,7 +281,7 @@ export function makeGroundMaterial(tex) {
       // road asphalt + markings
       vec3 roadCol = aA.rgb * 0.55;
       float roadRough = aA.a;
-      float cx = P.x - 27.9;
+      float cx = P.x - 23.6;
       float dash = step(0.0, sin(P.y * 6.2831853 / 12.0)) ;
       float yel = (1.0 - smoothstep(0.06, 0.08, abs(abs(cx) - 0.12))) * 1.0;
       float edgeL = 1.0 - smoothstep(0.06, 0.08, abs(abs(cx) - 3.45));
@@ -305,7 +305,7 @@ export function makeGroundMaterial(tex) {
       float pud = nzL.r * 0.75 + nzM.r * 0.35 + (0.5 - hgt) * 0.5;
       pud += wLot * 0.06 + wRoad * smoothstep(1.8, 3.6, abs(cx)) * 0.12 - wGrass * 0.25;
       pud += smoothstep(0.5, -0.3, dShoulder) * 0.1;
-      pud += smoothstep(16.0, 21.0, P.x) * (1.0 - wRoad) * 0.07; // ponding on the broken apron
+      pud += smoothstep(11.7, 16.7, P.x) * (1.0 - wRoad) * 0.07; // ponding on the broken apron
       // under the canopy: wind-blown rain and run-off still leave sheets of water
       float puddle = smoothstep(0.71, 0.77, pud) * mix(0.75, 1.0, exposure) * uRain;
       float damp = mix(0.82, 1.0, exposure);
@@ -325,7 +325,7 @@ export function makeGroundMaterial(tex) {
       texRough = rgh;
       float groundPuddle = puddle;
       // oil films on the wet lot (pump islands, parking): thin-film iridescence in reflections
-      float oilZone = smoothstep(9.0, 3.0, length(vec2(P.x - 11.2, (P.y + 2.2) * 0.45))) + smoothstep(4.0, 1.5, length(P - vec2(4.9, -6.0)));
+      float oilZone = smoothstep(9.0, 3.0, length(vec2(P.x - 7.4, (P.y + 2.2) * 0.45))) + smoothstep(4.0, 1.5, length(P - vec2(4.4, -6.0)));
       float groundOil = stain * wLot * wetAmt * clamp(oilZone, 0.0, 1.0) * smoothstep(0.45, 0.7, nzH.b);
     `,
     afterNormal: /* glsl */ `

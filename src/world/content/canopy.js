@@ -79,20 +79,21 @@ export function buildCanopy(ctx) {
     b.box('steel', [px, C.y0 - 0.04, pz], [1.55, 0.08, 0.16], { mode: 'vtx', subdiv: 3 });
   }
 
-  // pump islands: plain raised concrete slabs, one slim pump beside each pillar + a barrel
+  // pump islands: plain raised concrete slabs; the slim pump stands beside the pillar on the
+  // store side, a barrel in front of the pillar (reference)
   for (let i = 0; i < SITE.islands.length; i++) {
     const [ix, iz] = SITE.islands[i];
     const L = 4.0;
-    b.box('curb', [ix, 0.09, iz], [1.15, 0.18, L], { lm: 16, skip: ['ny'] });
-    pump(b, ix, iz + 1.15, 0);
-    barrel(b, ix + 0.04, iz - 1.0, 0.18, i === 0 ? ['metalDark', 'metalWhite'] : ['metalGreen', 'metalWhite']);
+    b.box('curb', [ix - 0.42, 0.09, iz + 0.3], [1.9, 0.18, L], { lm: 16, skip: ['ny'] });
+    pump(b, ix - 0.86, iz + 0.25, 0);
+    barrel(b, ix + 0.06, iz + 0.92, 0.18, i === 0 ? ['metalDark', 'metalWhite'] : ['metalGreen', 'metalWhite']);
   }
   // barrel near the store corner under canopy (like reference)
   barrel(b, 0.65, -4.9, 0.0, ['metalDark', 'metalWhite']);
 
   // fluorescent tube fixtures (bare tubes in channel housings)
   const fixtures = [
-    [5.4, -8.2, 'dead'], [9.0, -8.2, 'flicker'], [5.4, -2.4, 'on'], [9.0, -2.4, 'on'], [5.4, 3.2, 'on'], [9.0, 3.2, 'on'], [13.2, -2.4, 'on'],
+    [4.8, -8.2, 'dead'], [9.6, -8.2, 'flicker'], [4.8, -2.4, 'on'], [9.6, -2.4, 'on'], [4.8, 3.2, 'on'], [9.6, 3.2, 'on'],
   ];
   for (const [fx, fz, state] of fixtures) {
     const y = C.y0 - 0.06;
@@ -114,7 +115,7 @@ export function buildCanopy(ctx) {
   }
   // fill: light bounced from the lit concrete back onto the canopy underside, pumps and the
   // storefront (the bake is direct-only). Broad, soft, cosine-weighted emitters near the ground.
-  for (const [fx, fz] of [[5.2, -7.2], [9.8, -7.2], [5.2, -1.6], [9.8, -1.6], [5.2, 3.6], [9.8, 3.6]]) {
-    ctx.light({ kind: 'point', pos: [fx, 0.55, fz], color: 0x8e8c86, intensity: 30.0, axis: [0, 1, 0], lambert: 1.0, cone: [-0.2, 0.2], range: 15, radius: 1.4, soft: 1.6 });
+  for (const [fx, fz] of [[4.6, -7.2], [9.4, -7.2], [4.6, -1.6], [9.4, -1.6], [4.6, 3.6], [9.4, 3.6]]) {
+    ctx.light({ kind: 'point', pos: [fx, 0.55, fz], color: 0x8e8c86, intensity: 30.0, axis: [0, 1, 0], lambert: 1.0, cone: [0.15, 0.45], range: 15, radius: 1.4, soft: 1.6 });
   }
 }

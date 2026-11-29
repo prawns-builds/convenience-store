@@ -105,9 +105,9 @@ export function buildRoadside(ctx) {
   const postGeo = new THREE.BoxGeometry(0.1, 1.2, 0.1).translate(0, 0.6, 0);
   const posts = ctx.instances('fencePosts', postGeo, 'woodDark', { mode: 'inst' });
   for (let z = -260; z <= 260; z += 3.2) {
-    const m = new THREE.Matrix4().makeRotationY((r() - 0.5) * 0.3).setPosition(37.5 + (r() - 0.5) * 0.15, 0, z);
+    const m = new THREE.Matrix4().makeRotationY((r() - 0.5) * 0.3).setPosition(33.2 + (r() - 0.5) * 0.15, 0, z);
     m.multiply(new THREE.Matrix4().makeRotationZ((r() - 0.5) * 0.12));
-    posts.add(m, new THREE.Vector3(37.5, 0.8, z), new THREE.Vector3(-1, 0, 0));
+    posts.add(m, new THREE.Vector3(33.2, 0.8, z), new THREE.Vector3(-1, 0, 0));
   }
 
   // ------------------------------------------------------------ trees (instanced variants)
@@ -117,23 +117,23 @@ export function buildRoadside(ctx) {
   // field across the road: scattered savanna-like trees in clusters
   for (let i = 0; i < 140; i++) {
     const z = -300 + r() * 600;
-    const x = 44 + r() * 160;
+    const x = 39.7 + r() * 160;
     placements.push([x, z, 0.8 + r() * 0.7]);
   }
   // a dense acacia tree line just beyond the fence, layering back into the fog (reference)
   for (let i = 0; i < 120; i++) {
     const z = -200 + r() * 400;
-    const x = 47 + Math.pow(r(), 1.4) * 60;   // starts well past the fence: hazy, layered
+    const x = 42.7 + Math.pow(r(), 1.4) * 60;   // starts well past the fence: hazy, layered
     placements.push([x, z, 0.95 + r() * 0.65]);
   }
   // behind the store + north/south of the lot
   for (let i = 0; i < 70; i++) {
     let x, z;
-    do { x = -120 + r() * 150; z = -200 + r() * 400; } while ((x > -26 && x < 34 && z > -40 && z < 46) || (x > 20 && x < 40));
+    do { x = -120 + r() * 150; z = -200 + r() * 400; } while ((x > -26 && x < 29.7 && z > -40 && z < 46) || (x > 15.7 && x < 35.7));
     placements.push([x, z, 0.8 + r() * 0.7]);
   }
   // a few close, characterful trees
-  placements.push([-15, 22, 1.25], [-19, -10, 1.15], [14, 40, 1.1], [42, -14, 1.3], [41, 22, 1.2]);
+  placements.push([-15, 22, 1.25], [-19, -10, 1.15], [14, 40, 1.1], [37.7, -14, 1.3], [36.7, 22, 1.2]);
   const byVar = variants.map(() => []);
   placements.forEach((p, i) => byVar[i % variants.length].push(p));
   variants.forEach((v, vi) => {
@@ -172,10 +172,10 @@ export function buildRoadside(ctx) {
     const z = -70 + r() * 150;
     const side = r();
     let x;
-    if (side < 0.35) x = 22.8 + r() * 1.2; // lot-road shoulder
-    else if (side < 0.6) x = 31.8 + r() * 6; // beyond road
+    if (side < 0.35) x = 18.5 + r() * 1.2; // lot-road shoulder
+    else if (side < 0.6) x = 27.5 + r() * 6; // beyond road
     else if (side < 0.8) x = -12 - r() * 25; // behind the store
-    else { x = 33 + r() * 25; }
+    else { x = 28.7 + r() * 25; }
     tuftAt(x, z, 0.6 + r() * 0.8);
   }
   // weeds along the store façade base and in slab joints
@@ -185,7 +185,7 @@ export function buildRoadside(ctx) {
   // ------------------------------------------------------------ road signs
   {
     if (!mats.custom.signRoad) mats.define('signRoad', { map: signTexture('roadSign'), roughness: 0.35, porosity: 0.1, wetRough: 0.08, metalness: 0.2 });
-    const sx = 33.2, sz = 40;
+    const sx = 28.9, sz = 40;
     b.cylinder('steel', [sx, 0, sz - 0.9], 0.04, 3.1, { segments: 8, subdiv: 2 });
     b.cylinder('steel', [sx, 0, sz + 0.9], 0.04, 3.1, { segments: 8, subdiv: 2 });
     b.quad('signRoad', [sx - 0.03, 2.6, sz], [0, 0, 1], [0, 1, 0], 1.2, 0.6, { mode: 'vtx', subdiv: 3, uvFit: true });
