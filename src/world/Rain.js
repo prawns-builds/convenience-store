@@ -43,7 +43,8 @@ bool roofed(vec3 p) {
   if (p.y < 0.0) return true;
   if (p.x > ${(SITE.store.x0 - 0.1).toFixed(2)} && p.x < 0.15 && p.z > ${(SITE.store.z0 - 0.1).toFixed(2)} && p.z < ${(SITE.store.z1 + 0.1).toFixed(2)} && p.y < 4.8) return true;   // store
   if (p.x > -0.1 && p.x < ${(SITE.canopy.x1 + 0.15).toFixed(2)} && p.z > ${(SITE.canopy.z0 - 0.15).toFixed(2)} && p.z < ${(SITE.canopy.z1 + 0.15).toFixed(2)} && p.y < ${(SITE.canopy.y0 + 0.25).toFixed(2)}) return true;  // canopy
-  if (p.x > -0.1 && p.x < 2.35 && p.z > ${(SITE.store.z0 - 0.1).toFixed(2)} && p.z < ${(SITE.store.z1 + 0.1).toFixed(2)} && p.y < 3.35) return true;  // store porch
+  if (p.x > -0.1 && p.x < 2.35 && p.z > ${(SITE.store.z0 - 0.1).toFixed(2)} && p.z < ${(SITE.windows[SITE.windows.length - 1][1] + 0.1).toFixed(2)} && p.y < 3.35) return true;  // store porch
+  if (p.x > -0.1 && p.x < 0.5 && p.z > ${(SITE.store.z0 - 0.1).toFixed(2)} && p.z < ${(SITE.store.z1 + 0.1).toFixed(2)} && p.y < 3.55) return true;  // narrow eave
   return false;
 }
 `;
@@ -185,7 +186,8 @@ export class Rain {
       [[C.x1 + 0.1, dy, C.z0], [C.x1 + 0.1, dy, C.z1]],
       [[C.x0 + 0.2, dy, C.z0 - 0.1], [C.x1, dy, C.z0 - 0.1]],
       [[C.x0 + 2.4, dy, C.z1 + 0.1], [C.x1, dy, C.z1 + 0.1]],
-      [[2.36, 3.26, C.z1 + 0.2], [2.36, 3.26, SITE.store.z1 + 0.1]], // porch eave past the canopy (solid section)
+      [[2.36, 3.26, C.z1 + 0.2], [2.36, 3.26, SITE.windows[SITE.windows.length - 1][1] + 0.1]], // porch edge past the canopy
+      [[0.5, 3.45, SITE.windows[SITE.windows.length - 1][1] + 0.1], [0.5, 3.45, SITE.store.z1 + 0.1]], // narrow eave over the solid section
     ];
     const dcount = 900;
     const dgeo = new THREE.InstancedBufferGeometry();

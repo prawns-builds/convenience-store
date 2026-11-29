@@ -26,7 +26,7 @@ export class Pipeline {
       fogColor: new THREE.Color(0.0063, 0.0060, 0.0065), fogColorHigh: new THREE.Color(0.0051, 0.0048, 0.0054),
       bloomStrength: 0.045, bloomRadius: 1.0,
       sharpen: 0.55, contrast: 1.1, shoulder: 0.2,
-      distortion: 0.18, ca: 0.012, vignette: 0.6, grain: 0.011,
+      distortion: 0.18, ca: 0.012, vignette: 0.6, grain: 0.0075,
       exposureBias: 1.0, saturation: 0.86,
       lift: new THREE.Vector3(0.0026, 0.0029, 0.0028), gain: new THREE.Vector3(1.0, 1.0, 1.0),
       motionBlur: 0.0,

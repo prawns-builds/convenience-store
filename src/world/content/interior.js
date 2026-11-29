@@ -341,7 +341,7 @@ export function buildInterior(ctx) {
   // light bounced off the floor and shelves onto the ceiling / upper walls (the bake is
   // direct-only); on the sales-floor circuit so it goes dark with the store
   for (const zc of [2.2, 6.9]) {
-    ctx.light({ kind: 'rect', pos: [-5.0, 0.3, zc], u: [1, 0, 0], v: [0, 0, 1], size: [8.4, 4.5], color: 0xffe0c0, intensity: 4.0, group: GROUP.STORE, axis: [0, 1, 0], lambert: 1.0, cone: [-0.05, 0.2], range: 10, soft: 1.3 });
+    ctx.light({ kind: 'rect', pos: [-5.0, 0.3, zc], u: [1, 0, 0], v: [0, 0, 1], size: [8.4, 4.5], color: 0xffe0c0, intensity: 2.5, group: GROUP.STORE, axis: [0, 1, 0], lambert: 1.0, cone: [-0.05, 0.2], range: 10, soft: 1.3 });
   }
   // exit sign above the entrance (inside)
   {
