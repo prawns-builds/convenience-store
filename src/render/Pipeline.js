@@ -178,13 +178,13 @@ export class Pipeline {
     this.down13.uniforms.uTexel.value.set(1 / refl0.width, 1 / refl0.height);
     this.down13.render(R, refl1b);
     this.blurDir.uniforms.tSrc.value = refl1b.texture;
-    this.blurDir.uniforms.uDir.value.set(0, 2.6 / refl1b.height);
+    this.blurDir.uniforms.uDir.value.set(0, 1.8 / refl1b.height);
     this.blurDir.render(R, refl1);
     this.down13.uniforms.tSrc.value = refl1.texture;
     this.down13.uniforms.uTexel.value.set(1 / refl1.width, 1 / refl1.height);
     this.down13.render(R, refl2b);
     this.blurDir.uniforms.tSrc.value = refl2b.texture;
-    this.blurDir.uniforms.uDir.value.set(0, 3.8 / refl2b.height);
+    this.blurDir.uniforms.uDir.value.set(0, 2.6 / refl2b.height);
     this.blurDir.render(R, refl2);
   }
 

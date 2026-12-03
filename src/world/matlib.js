@@ -317,7 +317,7 @@ export function makeGroundMaterial(tex) {
       float wetAmt = damp * uRain;
       alb *= mix(1.0, 0.42, wetAmt * (1.0 - wGrass * 0.4));
       alb = mix(alb, alb * 0.35, puddle);
-      rgh = mix(rgh, mix(0.075, 0.22, exposure), wetAmt); // slick sheltered concrete; rough wet asphalt; puddles are the mirrors
+      rgh = mix(rgh, mix(0.05, 0.075, exposure), wetAmt); // a sheet of water over the whole lot: a near-mirror (reference)
       rgh = mix(rgh, 0.015, puddle);
       tN = normalize(mix(tN, vec3(0.0, 0.0, 1.0), max(puddle, wetAmt * 0.35)));
       // ripples in puddles and faint on wet ground
@@ -348,7 +348,10 @@ export function makeGroundMaterial(tex) {
           }
           // the planar mirror replaces the probe reflection (keep a little of the probe for
           // content outside the reflection texture) -- adding both double-counted the sheen
-          radiance = radiance * 0.2 + pr;
+          // between the puddles the textured asphalt breaks the mirror up: weaker, compact
+          // reflections over dark wet ground; the puddles carry the bright ones (reference)
+          // between the puddles the textured asphalt breaks the mirror up a little
+          radiance = radiance * 0.2 + pr * mix(0.85, 1.0, groundPuddle);
         }
       #endif
       {
