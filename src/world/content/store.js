@@ -187,10 +187,11 @@ export function buildStore(ctx) {
   // steel back door (locked) on the west wall
   lockedDoor(ctx, { x: S.x0 + 0.06, z: -2.1 + XF.z, rotY: -Math.PI / 2, w: 1.0, h: 2.15, mat: 'steel', name: 'backDoor' });
 
-  // projecting roof eave / cornice band (the strong dark line along the top of the walls in the
-  // reference). The storefront under the canopy slab is skipped.
+  // heavy flat roof slab overhanging the walls all round with a thick dark fascia: the deep
+  // shadow line along the top of the walls in the reference. The storefront under the canopy
+  // slab is skipped.
   {
-    const ch = 0.34, co = 0.32, y = H - ch / 2 - 0.02;
+    const ch = 0.42, co = 0.75, y = H - ch / 2 - 0.02;
     const zf0 = CZ + 0.16; // clear of the canopy fascia
     b.box('concreteDark', [co / 2, y, (zf0 + S.z1 + co) / 2], [co, ch, S.z1 + co - zf0], { lm: 8 });
     b.box('concreteDark', [S.x0 - co / 2, y, (S.z0 + S.z1) / 2], [co, ch, S.z1 - S.z0 + 2 * co], { lm: 8 });
@@ -278,10 +279,6 @@ export function buildStore(ctx) {
     const px1 = 2.3, py = 3.3, pz0 = S.z0 - 0.1, pz1 = SITE.windows[SITE.windows.length - 1][1] + 0.1;
     b.box('headerWood', [px1 / 2, py + 0.06, (pz0 + pz1) / 2], [px1, 0.12, pz1 - pz0], { lm: 6 });
     b.box('headerWood', [px1 - 0.03, py - 0.08, (pz0 + pz1) / 2], [0.06, 0.28, pz1 - pz0], { lm: 6 });
-    // over the solid south section only a narrow drip eave runs on to the corner (reference)
-    const ez = S.z1 + 0.1, ew = 0.45;
-    b.box('headerWood', [ew / 2, py + 0.25, (pz1 + ez) / 2], [ew, 0.1, ez - pz1], { lm: 6 });
-    b.box('headerWood', [ew - 0.03, py + 0.15, (pz1 + ez) / 2], [0.06, 0.22, ez - pz1], { lm: 6 });
     for (const pz of [3.05, 6.05]) {
       b.box('headerWood', [px1 - 0.08, py / 2, pz], [0.12, py, 0.12], { mode: 'vtx', subdiv: 3 });
       b.circleCollider([px1 - 0.08, 0, pz], 0.1, 0, 2);

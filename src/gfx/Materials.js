@@ -9,7 +9,7 @@ export const G = {
   uTime: { value: 0 },
   uLmScale: { value: 1 },
   uGroupColor: { value: [new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3()] },
-  uSkyColor: { value: new THREE.Vector3(0.033, 0.035, 0.040) },
+  uSkyColor: { value: new THREE.Vector3(0.046, 0.048, 0.056) },
   uSpecOcc: { value: 2.0 },
   uWetness: { value: 1.0 },
   // lightmaps

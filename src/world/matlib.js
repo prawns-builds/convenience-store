@@ -12,7 +12,7 @@ export const MATS = {
   concrete: { tex: 'concrete', color: 0xb0aca4, porosity: 0.7, wetRough: 0.2, grime: 0.25 },
   concreteDark: { tex: 'concrete', color: 0x77736c, porosity: 0.7, wetRough: 0.2, grime: 0.3 },
   curb: { tex: 'concrete', color: 0xb8b2a2, porosity: 0.6, wetRough: 0.2, grime: 0.35 },
-  stuccoWall: { tex: 'stucco', paint: 0x7d7a6a, porosity: 0.6, wetRough: 0.3, grime: 0.38, streaks: true },
+  stuccoWall: { tex: 'stucco', paint: 0x9e9888, porosity: 0.6, wetRough: 0.3, grime: 0.26, streaks: true }, // pale grey-beige under the eaves (reference)
   stuccoDark: { tex: 'stucco', paint: 0x5f5e52, porosity: 0.6, wetRough: 0.3, grime: 0.4, streaks: true },
   stuccoBand: { tex: 'stucco', paint: 0x3b574b, porosity: 0.5, wetRough: 0.25, grime: 0.3, streaks: true },
   stuccoRear: { tex: 'stucco', paint: 0x83806e, porosity: 0.6, wetRough: 0.3, grime: 0.45, streaks: true },
