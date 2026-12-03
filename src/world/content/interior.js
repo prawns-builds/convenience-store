@@ -434,7 +434,8 @@ export function buildInterior(ctx) {
     const xc = (x0 + x1) / 2, zc = (z0 + z1) / 2;
     b.region = 'int';
     b.box('woodDark', [xc, hc / 2, zc], [x1 - x0 - 0.06, hc - 0.05, z1 - z0], { lm: 16, skip: ['ny'] });
-    b.box('laminate', [xc, hc - 0.02, zc], [x1 - x0 + 0.04, 0.045, z1 - z0 + 0.06], { lm: 18 });
+    if (!mats.custom.ledgeTop) mats.define('ledgeTop', { tex: 'plaster', color: 0xd9d3c4, roughness: 0.32 }); // pale worn formica (reference)
+    b.box('ledgeTop', [xc, hc - 0.02, zc], [x1 - x0 + 0.04, 0.045, z1 - z0 + 0.06], { lm: 18 });
     b.boxCollider([xc, 0.5, zc], [x1 - x0, 1.0, z1 - z0]);
     // old cash register
     b.box('plasticBlack', [xc, hc + 0.1, 4.3], [0.36, 0.16, 0.4], { mode: 'vtx', subdiv: 3 });
@@ -451,7 +452,7 @@ export function buildInterior(ctx) {
     b.box('cardboard', [xc, hc + 0.04, 5.68], [0.3, 0.08, 0.36], { mode: 'vtx', subdiv: 2 });
     b.cylinder('porcelain', [xc - 0.1, hc, 4.0], 0.045, 0.1, { segments: 12, subdiv: 1 });
     // pendant over the ledge
-    const py = 2.35, pz = 4.8;
+    const py = 2.12, pz = 4.8;
     b.cylinder('plasticBlack', [xc, py + 0.18, pz], 0.006, SITE.store.ceilY - py - 0.18, { segments: 4, subdiv: 1 });
     b.cylinder('metalYellow', [xc, py, pz], 0.27, 0.2, { segments: 20, radiusTop: 0.07, caps: [false, true], subdiv: 2 });
     b.cylinder('emPendant', [xc, py + 0.03, pz], 0.08, 0.005, { segments: 16, mode: 'none', caps: [true, false] });
