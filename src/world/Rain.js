@@ -181,7 +181,7 @@ export class Rain {
 
     // ---------------------------------------------------------------- drip lines from canopy + roof edges
     const C = SITE.canopy;
-    const dy = C.y0 - 0.23; // under the fascia
+    const dy = C.y0 - 0.48; // under the fascia
     const edges = [
       [[C.x1 + 0.1, dy, C.z0], [C.x1 + 0.1, dy, C.z1]],
       [[C.x0 + 0.2, dy, C.z0 - 0.1], [C.x1, dy, C.z0 - 0.1]],

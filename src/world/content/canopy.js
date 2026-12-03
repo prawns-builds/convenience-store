@@ -52,7 +52,9 @@ export function buildCanopy(ctx) {
   b.box('canopyUnder', [midX, C.y0 + C.slab / 2, midZ], [W, C.slab, D], { faces: ['ny'], lm: 9 });
   b.box('roof', [midX, C.y0 + C.slab / 2, midZ], [W, C.slab, D], { faces: ['py'], lm: 2 });
   // fascia band (3 open sides)
-  const fy0 = C.y0 - 0.2, fy1 = C.y0 + C.fasciaH - 0.2;
+  // a deep edge beam: hangs well below the slab, so from outside the canopy reads as a thick dark
+  // band hiding most of the soffit (reference)
+  const fy0 = C.y0 - 0.45, fy1 = C.y0 + C.fasciaH - 0.2;
   const fh = fy1 - fy0, fc = (fy0 + fy1) / 2, ft = 0.14;
   b.box('metalDark', [C.x1 - ft / 2, fc, midZ], [ft, fh, D + ft * 2], { lm: 10, skip: ['px'] });
   b.box('metalDark', [midX - ft / 2, fc, C.z0 - ft / 2], [W + ft, fh, ft], { lm: 10, skip: ['nz'] });
