@@ -208,7 +208,10 @@ void main() {
     float trans = exp(-dens * tc * 0.7);
     // forward-scattering lobe: halos hug the lamps instead of veiling the frame
     float toward = max(dot(rd, normalize(lp - uCamPos)), 0.0);
-    float lobe = 0.025 + 1.6 * pow(toward, 48.0) + 0.3 * pow(toward, 8.0);
+    // (the broad term stays tiny: with a whole row of street lights the wide tails add up to a
+    // flat veil that hides the lamps and the tree line; the reference shows distinct halos)
+    // compact halos (reference): bright within a few degrees of the lamp, gone by ~10 degrees
+    float lobe = 0.003 + 2.6 * pow(toward, 160.0) + 0.5 * pow(toward, 40.0);
     acc += uGlowCol[i].rgb * total * dens * down * trans * 0.08 * uGlowGain * lobe;
   }
   gl_FragColor = vec4(acc, 1.0);
@@ -231,6 +234,8 @@ uniform float uDustDensity;
 uniform vec3 uFogColor;
 uniform vec3 uFogColorHigh;
 uniform float uFogEast;
+uniform vec3 uRow;        // street-light row: x of the heads, head height, gain
+uniform vec3 uRowColor;
 uniform vec3 uBoxMin;
 uniform vec3 uBoxMax;
 uniform float uLightning;
@@ -278,9 +283,27 @@ void main() {
   vec3 fogCol = mix(uFogColor, uFogColorHigh, clamp(rd.y * 2.5 + 0.2, 0.0, 1.0));
   // the highway lamp corridor lights the fog to the east: a luminous band that way
   vec2 hz = rd.xz / max(length(rd.xz), 1e-4);
-  fogCol *= 1.0 + uFogEast * smoothstep(-0.1, 0.95, dot(hz, vec2(0.99, -0.12))) * smoothstep(0.35, 0.0, rd.y);
+  fogCol *= 1.0 + uFogEast * smoothstep(0.4, 0.98, dot(hz, vec2(0.99, -0.12))) * smoothstep(0.35, 0.0, rd.y);
   fogCol *= 1.0 + uLightning * 6.0;
   col = col * T + fogCol * (1.0 - T);
+  // fog lit by the row of street lights along the highway: in-scatter from a soft line light
+  // (x = head x, at head height), integrated along the view ray. The fog glows where the ray
+  // passes near the lamp row and stays dark over the station / the fields behind it.
+  if (uRow.z > 0.0) {
+    float ta = min(uFogStart * 0.35, tMax), tb = min(tMax, 160.0);
+    float dt = max(tb - ta, 0.0) / 10.0;
+    float rowIn = 0.0;
+    for (int i = 0; i < 10; i++) {
+      float t = ta + (float(i) + 0.5) * dt;
+      vec3 p = uCamPos + rd * t;
+      float dx = p.x - uRow.x;
+      float dy = max(p.y - uRow.y, 0.0) * 1.8;
+      float g = 1.0 / (1.0 + (dx * dx + dy * dy) / 40.0);
+      float dens = uFogDensity * exp(-max(p.y, 0.0) / uFogHeight);
+      rowIn += g * dens * exp(-uFogDensity * max(t - uFogStart, 0.0)) * dt;
+    }
+    col += uRowColor * rowIn * uRow.z;
+  }
 
   // depth-aware upsample of volumetric buffer
   vec3 vol = vec3(0.0);

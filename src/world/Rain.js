@@ -114,7 +114,7 @@ export class Rain {
           vec3 viewDir = normalize(p0 - uCamPos);
           vCol = dropLight(p0, viewDir);
           float dist = length(p0 - uCamPos);
-          vA = (wpx / wdraw) * smoothstep(1.2, 3.2, dist) * smoothstep(uBox.x * 0.5, uBox.x * 0.25, dist) * 0.6;
+          vA = (wpx / wdraw) * smoothstep(2.0, 4.5, dist) * smoothstep(uBox.x * 0.5, uBox.x * 0.25, dist) * 0.3;
         }`,
       fragmentShader: /* glsl */ `
         varying vec2 vQ; varying vec3 vCol; varying float vA;

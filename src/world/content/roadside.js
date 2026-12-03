@@ -97,10 +97,10 @@ export function buildRoadside(ctx) {
     if (k === 0 || k === -1) { // the two lamps beside the station are baked
       ctx.light({ kind: 'point', pos: [SITE.streetHeadX + 0.1, SITE.streetH - 0.12, z], radius: 0.18, color: 0xffcf9e, intensity: 78, axis: [0, -1, 0], lambert: 0.6, cone: [0.25, 0.55], range: 34, soft: 0.5 });
     }
-    ctx.glows.push({ pos: new THREE.Vector3(SITE.streetHeadX + 0.1, SITE.streetH - 0.25, z), color: new THREE.Color(0xf6dccf), power: 9.0, exterior: true, down: 0.85, group: -1 });
+    ctx.glows.push({ pos: new THREE.Vector3(SITE.streetHeadX + 0.1, SITE.streetH - 0.25, z), color: new THREE.Color(0xf6dccf), power: 7.5, exterior: true, down: 0.85, group: -1 });
     b.circleCollider([SITE.streetPoleX, 0, z], 0.2, 0, 2);
   }
-  ctx.lightCones = buildLightCones(ctx.scene, coneHeads, { height: SITE.streetH - 0.13, radius: 4.4, intensity: 0.16, color: 0xf7dccb });
+  ctx.lightCones = buildLightCones(ctx.scene, coneHeads, { height: SITE.streetH - 0.13, radius: 2.7, intensity: 0.11, color: 0xf7dccb });
 
   // (no power lines: the reference shows only fence posts beyond the road)
 

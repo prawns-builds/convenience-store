@@ -22,7 +22,7 @@ export const SITE = {
   islands: [[6.9, -6.2], [6.9, 1.8]],
   // the highway runs close past the canopy: a grass verge with the street lights, then the road
   road: { x0: 13.4, x1: 20.8, center: 17.1 },
-  streetPoleX: 12.0, streetHeadX: 14.2, streetH: 7.0, streetZ0: 4.4, streetSpacing: 17,
+  streetPoleX: 12.0, streetHeadX: 14.2, streetH: 6.5, streetZ0: 4.4, streetSpacing: 17,
   lot: { x0: -2, x1: 11.6, z0: -30, z1: 34 },
   groundRegion: { x0: -22, z0: -56, x1: 52, z1: 44 },
 };

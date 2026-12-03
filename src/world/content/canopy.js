@@ -106,7 +106,7 @@ export function buildCanopy(ctx) {
     if (state === 'dead') continue;
     // up-spill from the open channel lighting the slab around the fixture
     // bare tubes throw as much light up as down: a bright wash on the slab around each fixture
-    ctx.light({ kind: 'tube', a: [fx, y - 0.05, fz - 0.55], b: [fx, y - 0.05, fz + 0.55], color: 0xf2efe4, intensity: 4.8, group: state === 'flicker' ? GROUP.FLICKER_EXT : -1, axis: [0, 1, 0], lambert: 0.35, cone: [-0.25, 0.1], range: 9, soft: 0.65 });
+    ctx.light({ kind: 'tube', a: [fx, y - 0.05, fz - 0.55], b: [fx, y - 0.05, fz + 0.55], color: 0xf2efe4, intensity: 6.0, group: state === 'flicker' ? GROUP.FLICKER_EXT : -1, axis: [0, 1, 0], lambert: 0.35, cone: [-0.25, 0.1], range: 9, soft: 0.65 });
     ctx.light({
       kind: 'tube', a: [fx, y - 0.04, fz - 0.6], b: [fx, y - 0.04, fz + 0.6], color: 0xf2efe4, intensity: 24,
       group: state === 'flicker' ? GROUP.FLICKER_EXT : -1, lambert: 0.3, cone: [-0.6, -0.05], range: 20, soft: 0.3,
@@ -116,6 +116,6 @@ export function buildCanopy(ctx) {
   // fill: light bounced from the lit concrete back onto the canopy underside, pumps and the
   // storefront (the bake is direct-only). Broad, soft, cosine-weighted emitters near the ground.
   for (const [fx, fz] of [[4.4, -7.2], [8.7, -7.2], [4.4, -1.6], [8.7, -1.6], [4.4, 3.6], [8.7, 3.6]]) {
-    ctx.light({ kind: 'point', pos: [fx, 0.55, fz], color: 0x8e8c86, intensity: 20.0, axis: [0, 1, 0], lambert: 1.0, cone: [0.15, 0.45], range: 15, radius: 1.4, soft: 1.6 });
+    ctx.light({ kind: 'point', pos: [fx, 0.55, fz], color: 0x8e8c86, intensity: 26.0, axis: [0, 1, 0], lambert: 1.0, cone: [0.15, 0.45], range: 15, radius: 1.4, soft: 1.6 });
   }
 }

@@ -78,7 +78,7 @@ export class Game {
       if (L.intensity < 4) continue;
       rl.push({ pos, color: L.color, group: L.group, exteriorRain: true, rainRange: L.range > 25 ? 26 : 14, rainPower: L.intensity * (L.range > 25 ? 0.05 : 0.09) });
     }
-    for (let k = -3; k <= 3; k++) rl.push({ pos: new THREE.Vector3(SITE.streetHeadX + 0.1, SITE.streetH - 0.2, SITE.streetZ0 + k * SITE.streetSpacing), color: new THREE.Color(0xffcf9e), exteriorRain: true, rainRange: 26, rainPower: 3.0 });
+    for (let k = -3; k <= 3; k++) rl.push({ pos: new THREE.Vector3(SITE.streetHeadX + 0.1, SITE.streetH - 0.2, SITE.streetZ0 + k * SITE.streetSpacing), color: new THREE.Color(0xffcf9e), exteriorRain: true, rainRange: 26, rainPower: 1.3 });
     this.rain.setLights(rl);
     this.cctv = new CCTV(this, this.world.ctx.cctvScreens ?? []);
     this.traffic = new Traffic(this);

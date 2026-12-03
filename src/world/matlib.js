@@ -328,7 +328,7 @@ export function makeGroundMaterial(tex) {
       texRough = rgh;
       float groundPuddle = puddle;
       // oil films on the wet lot (pump islands, parking): thin-film iridescence in reflections
-      float oilZone = smoothstep(9.0, 3.0, length(vec2(P.x - ${F(SITE.islands[0][0] - 0.2)}, (P.y + 2.2) * 0.45))) + smoothstep(4.0, 1.5, length(P - vec2(2.85, -0.83)));
+      float oilZone = smoothstep(9.0, 3.0, length(vec2(P.x - ${F(SITE.islands[0][0] - 0.2)}, (P.y + 2.2) * 0.45))) + smoothstep(4.0, 1.5, length(P - vec2(2.36, -0.73)));
       float groundOil = stain * wLot * wetAmt * clamp(oilZone, 0.0, 1.0) * smoothstep(0.45, 0.7, nzH.b);
     `,
     afterNormal: /* glsl */ `

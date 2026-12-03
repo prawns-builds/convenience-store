@@ -21,7 +21,7 @@ export const G = {
   uReflPass: { value: 0 },
   uReflCamPos: { value: new THREE.Vector3() },
   // reflection-pass fog (set every frame from Pipeline.params)
-  uFogColor: { value: new THREE.Vector3(0.0063, 0.0060, 0.0065) },
+  uFogColor: { value: new THREE.Vector3(0.0060, 0.0058, 0.0070) },
   uFogDensity: { value: 0.024 },
   uFogStart: { value: 18 },
   uStoreMin: { value: new THREE.Vector2(SITE.store.x0 - 0.3, SITE.store.z0 - 0.3) },
