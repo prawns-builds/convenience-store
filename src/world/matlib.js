@@ -47,7 +47,7 @@ export const MATS = {
   plaster: { tex: 'plaster', color: 0xb9b49a, grime: 0.22 },
   plasterGreen: { tex: 'plaster', color: 0x6b8677, grime: 0.2 },
   plasterBack: { tex: 'plaster', color: 0x87877f, grime: 0.35 },
-  ceilingTile: { tex: 'ceiling', color: 0xffffff },
+  ceilingTile: { tex: 'ceiling', color: 0x9a9284 }, // old nicotine-stained tiles: the ceiling reads dark through the glass (reference)
   wallTile: { tex: 'vct', color: 0xdcdcd2, roughness: 0.25, uvMul: 0.5, variant: 'wallTile', patch: { variant: 'wallTile', afterMap: 'diffuseColor.rgb *= mix(1.0, 2.45, texExtra); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(dot(diffuseColor.rgb, vec3(0.333))), 0.6);' } },
   cardboard: { color: 0x8a6a45, roughness: 0.85 },
   cardboardDark: { color: 0x6a5035, roughness: 0.85 },
@@ -310,12 +310,14 @@ export function makeGroundMaterial(tex) {
       pud += smoothstep(0.5, -0.3, dShoulder) * 0.1;
       pud += smoothstep(${F(SITE.canopy.x1)}, ${F(SITE.lot.x1 + 0.6)}, P.x) * (1.0 - wRoad) * 0.07; // ponding on the broken apron
       // under the canopy: wind-blown rain and run-off still leave sheets of water
-      float puddle = smoothstep(0.68, 0.75, pud) * mix(0.75, 1.0, exposure) * uRain;
+      // (sheltered slabs hold wider sheets of standing water: the reference's floor under the
+      // canopy mirrors the van and the pumps)
+      float puddle = smoothstep(mix(0.6, 0.68, exposure), mix(0.7, 0.75, exposure), pud) * mix(0.85, 1.0, exposure) * uRain;
       float damp = mix(0.82, 1.0, exposure);
       float wetAmt = damp * uRain;
       alb *= mix(1.0, 0.42, wetAmt * (1.0 - wGrass * 0.4));
       alb = mix(alb, alb * 0.35, puddle);
-      rgh = mix(rgh, mix(0.13, 0.22, exposure), wetAmt); // slick sheltered concrete; rough wet asphalt; puddles are the mirrors
+      rgh = mix(rgh, mix(0.075, 0.22, exposure), wetAmt); // slick sheltered concrete; rough wet asphalt; puddles are the mirrors
       rgh = mix(rgh, 0.015, puddle);
       tN = normalize(mix(tN, vec3(0.0, 0.0, 1.0), max(puddle, wetAmt * 0.35)));
       // ripples in puddles and faint on wet ground
