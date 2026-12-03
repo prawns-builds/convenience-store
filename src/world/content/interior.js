@@ -146,8 +146,7 @@ export function buildInterior(ctx) {
     }
     b.boxCollider([xc, 0.8, zc], [L + 0.1, 1.6, 1.0]);
   };
-  gondola(-7.4, -3.0, 2.35);
-  gondola(-7.4, -3.0, 5.15);
+  gondola(-7.6, -3.4, 2.3);
   // short end display near entrance (chips rack)
   b.region = 'int';
   b.box('metalShelf', [-2.3, 0.55, 3.6], [0.9, 1.1, 0.5], { mode: 'vtx', subdiv: 3 });
@@ -156,13 +155,13 @@ export function buildInterior(ctx) {
 
   // knocked over items on the floor of aisle 2
   for (let i = 0; i < 5; i++) {
-    const pos = new THREE.Vector3(-6.5 + r() * 3, 0.0, 3.75 + (r() - 0.5) * 0.8);
+    const pos = new THREE.Vector3(-8.4 + r() * 3, 0.0, 3.95 + (r() - 0.5) * 0.7);
     const m = new THREE.Matrix4().compose(pos.clone().setY(0.035), new THREE.Quaternion().setFromEuler(new THREE.Euler(Math.PI / 2, r() * 6.28, 0)), new THREE.Vector3(0.19, 0.27, 0.07));
     sets.pBoxes.add(m, pos.clone().setY(0.1), new THREE.Vector3(0, 1, 0));
     sets.pBoxes.cells.push(Math.floor(r() * 8) / 8, Math.floor(r() * 8) / 8);
   }
   for (let i = 0; i < 4; i++) {
-    const pos = new THREE.Vector3(-5.2 + r() * 1.5, 0.034, 3.6 + r() * 0.6);
+    const pos = new THREE.Vector3(-7.4 + r() * 1.5, 0.034, 3.7 + r() * 0.5);
     const m = new THREE.Matrix4().compose(pos, new THREE.Quaternion().setFromEuler(new THREE.Euler(0, r() * 6.28, Math.PI / 2)), new THREE.Vector3(1, 1, 1));
     sets.pCans.add(m, pos.clone().setY(0.1), new THREE.Vector3(0, 1, 0));
     sets.pCans.cells.push(Math.floor(r() * 8) / 8, Math.floor(r() * 8) / 8);
@@ -210,14 +209,15 @@ export function buildInterior(ctx) {
   b.boxCollider([(CX0 + CX1) / 2 + 0.1, 1, (CZ0 + CZ1) / 2], [CX1 - CX0 + 0.25, 2, CZ1 - CZ0]);
   endFrame();
 
-  // ================================================================== BOTTLE SHELVING (back wall, behind window A)
-  // open wooden shelves stacked with coloured glass bottles under a warm strip light -- the
-  // reference store's back wall seen through the windows
+  // ================================================================== BOTTLE SHELVING (wall unit behind window A)
+  // a tall open wooden wall unit stacked with coloured glass bottles under a warm strip light,
+  // standing a few metres behind the window counter: the backdrop the reference shows through the
+  // big window. Freestanding (panelled back toward the rear corner of the sales floor).
   {
-    const x0 = SITE.backX, x1 = SITE.backX + 0.52, z0 = 4.5, z1 = 8.87, top = 2.25;
+    const x0 = -4.82, x1 = -4.3, z0 = 3.35, z1 = SITE.officeZ - 0.12, top = 2.25;
     const xc = (x0 + x1) / 2, zc = (z0 + z1) / 2, L = z1 - z0;
     b.region = 'int';
-    b.box('shelfWood', [x0 + 0.02, top / 2, zc], [0.04, top, L], { lm: 14, skip: ['nx'] });            // back panel
+    b.box('shelfWood', [x0 + 0.02, top / 2, zc], [0.04, top, L], { lm: 14 });                         // back panel (both faces)
     for (const e of [z0, z1]) b.box('shelfWood', [xc, top / 2, e], [x1 - x0, top, 0.04], { lm: 12 }); // sides
     b.box('shelfWood', [xc + 0.02, top + 0.03, zc], [x1 - x0 + 0.06, 0.06, L + 0.06], { lm: 12 });     // crown
     b.box('shelfWood', [xc, 0.08, zc], [x1 - x0, 0.16, L], { mode: 'vtx', subdiv: 3 });                // plinth
@@ -234,7 +234,7 @@ export function buildInterior(ctx) {
       ctx.instances('bottlesSmall', geoSmall, 'bottleGlass', { region: 'int', mode: 'inst' }),
     ];
     const glass = [0x6b2a10, 0x8a3c12, 0xa5561a, 0x3c1c0c, 0x2f4a1c, 0x5a1414, 0x8c7a3a, 0xc08a3a, 0x1e2a18, 0x7a1e16];
-    const n = new THREE.Vector3(1, 0, 0);
+    const n = new THREE.Vector3(...xd(1, 0, 0));
     for (const y of shelfYs) {
       b.box('shelfWood', [xc, y - 0.012, zc], [x1 - x0, 0.024, L - 0.04], { mode: 'vtx', subdiv: 3 });
       let z = z0 + 0.06;
@@ -248,8 +248,8 @@ export function buildInterior(ctx) {
         for (let j = 0; j < rows; j++) {
           const px = x1 - 0.06 - j * (w + 0.01);
           if (px < x0 + 0.05) break;
-          const m = new THREE.Matrix4().compose(new THREE.Vector3(px, y, z), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6.28), new THREE.Vector3(1, 0.92 + r() * 0.16, 1));
-          sets[k].add(m, new THREE.Vector3(px + 0.06, y + 0.12, z), n, col);
+          const m = new THREE.Matrix4().compose(new THREE.Vector3(...xp(px, y, z)), new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), r() * 6.28), new THREE.Vector3(1, 0.92 + r() * 0.16, 1));
+          sets[k].add(m, new THREE.Vector3(...xp(px + 0.06, y + 0.12, z)), n, col);
         }
         z += w + 0.006;
       }
@@ -257,11 +257,23 @@ export function buildInterior(ctx) {
     b.boxCollider([xc, 1, zc], [x1 - x0, 2, L]);
     // warm strip light under the crown, on the sales-floor circuit
     b.box('emPendant', [x1 + 0.02, top - 0.04, zc], [0.03, 0.02, L - 0.2], { mode: 'none' });
-    ctx.light({ kind: 'tube', group: GROUP.STORE, a: [x1 + 0.12, top - 0.06, z0 + 0.15], b: [x1 + 0.12, top - 0.06, z1 - 0.15], color: 0xffb070, intensity: 3.2, axis: [-0.5, -1, 0], lambert: 0.6, cone: [-0.2, 0.3], range: 6, soft: 0.25 });
+    light({ kind: 'tube', group: GROUP.STORE, a: [x1 + 0.12, top - 0.06, z0 + 0.15], b: [x1 + 0.12, top - 0.06, z1 - 0.15], color: 0xffb070, intensity: 3.2, axis: [-0.5, -1, 0], lambert: 0.6, cone: [-0.2, 0.3], range: 6, soft: 0.25 });
+  }
+
+  // wire rack of snacks on the back partition where the bottles used to be (next to the stock door)
+  {
+    const rx0 = SITE.backX, rx1 = SITE.backX + 0.42, rz0 = 4.55, rz1 = 6.35;
+    b.region = 'int';
+    for (const y of [0.3, 0.72, 1.14, 1.56]) {
+      b.box('metalShelf', [(rx0 + rx1) / 2, y, (rz0 + rz1) / 2], [rx1 - rx0, 0.02, rz1 - rz0], { mode: 'vtx', subdiv: 3 });
+      fillRun(rz0 + 0.02, rz1 - 0.02, y + 0.01, rx1 - 0.04, 1, 0.36, 'z', { kinds: ['bag', 'box', 'candy'] });
+    }
+    for (const zz of [rz0, rz1]) for (const xx of [rx0 + 0.02, rx1 - 0.02]) b.box('steel', [xx, 0.9, zz], [0.02, 1.8, 0.02], { mode: 'vtx', subdiv: 2 });
+    b.boxCollider([(rx0 + rx1) / 2, 0.9, (rz0 + rz1) / 2], [rx1 - rx0 + 0.05, 1.8, rz1 - rz0]);
   }
 
   // ================================================================== COUNTER
-  const KZ0 = 7.0, KZ1 = 7.72, KX0 = -4.3, KX1 = -0.55;
+  const KZ0 = SITE.officeZ + 0.2, KZ1 = SITE.officeZ + 0.92, KX0 = -4.3, KX1 = -0.55;
   b.region = 'int';
   b.box('laminate', [(KX0 + KX1) / 2, 0.5, (KZ0 + KZ1) / 2], [KX1 - KX0, 0.9, KZ1 - KZ0], { lm: 20, skip: ['ny'] });
   b.box('plasticBlack', [(KX0 + KX1) / 2, 0.05, KZ0 + 0.02], [KX1 - KX0, 0.1, 0.04], { mode: 'vtx', subdiv: 2 });
@@ -269,33 +281,30 @@ export function buildInterior(ctx) {
   b.box('metalRed', [(KX0 + KX1) / 2, 0.62, KZ0 - 0.004], [KX1 - KX0, 0.06, 0.01], { mode: 'vtx', subdiv: 2 });
   b.boxCollider([(KX0 + KX1) / 2, 0.5, (KZ0 + KZ1) / 2], [KX1 - KX0, 1, KZ1 - KZ0 + 0.1]);
   // register
-  b.box('plasticWhite', [-1.5, 1.07, 7.42], [0.42, 0.14, 0.36], { mode: 'vtx', subdiv: 6 });
-  b.pushEuler(-1.5, 1.25, 7.5, -0.5, 0, 0);
+  b.box('plasticWhite', [-1.5, 1.07, 7.22], [0.42, 0.14, 0.36], { mode: 'vtx', subdiv: 6 });
+  b.pushEuler(-1.5, 1.25, 7.3, -0.5, 0, 0);
   b.box('plasticGrey', [0, 0, 0], [0.32, 0.2, 0.04], { mode: 'vtx', subdiv: 5 });
   b.pop();
-  b.box('plasticBlack', [-1.5, 1.03, 7.18], [0.38, 0.07, 0.2], { mode: 'vtx', subdiv: 4 }); // open drawer
-  b.box('plasticGrey', [-1.05, 1.06, 7.45], [0.16, 0.12, 0.2], { mode: 'vtx', subdiv: 3 }); // receipt printer
+  b.box('plasticBlack', [-1.5, 1.03, 6.98], [0.38, 0.07, 0.2], { mode: 'vtx', subdiv: 4 }); // open drawer
+  b.box('plasticGrey', [-1.05, 1.06, 7.25], [0.16, 0.12, 0.2], { mode: 'vtx', subdiv: 3 }); // receipt printer
   // CCTV monitor on the counter (screen faces clerk side +z)
-  b.box('plasticGrey', [-2.6, 1.17, 7.48], [0.36, 0.34, 0.34], { mode: 'vtx', subdiv: 5 });
+  b.box('plasticGrey', [-2.6, 1.17, 7.28], [0.36, 0.34, 0.34], { mode: 'vtx', subdiv: 5 });
   ctx.cctvScreens = ctx.cctvScreens ?? [];
-  ctx.cctvScreens.push({ pos: [-2.6, 1.18, 7.652], normal: [0, 0, 1], w: 0.28, h: 0.22, region: 'int' });
+  ctx.cctvScreens.push({ pos: [-2.6, 1.18, 7.452], normal: [0, 0, 1], w: 0.28, h: 0.22, region: 'int' });
   // lottery dispenser
-  b.box('glass', [-3.6, 1.12, 7.22], [0.4, 0.26, 0.2], { mode: 'none' });
-  for (let i = 0; i < 6; i++) b.box(['metalRed', 'metalYellow', 'metalBlue', 'metalGreen'][i % 4], [-3.75 + i * 0.06, 1.11, 7.22], [0.05, 0.2, 0.012], { mode: 'vtx', subdiv: 2 });
+  b.box('glass', [-3.6, 1.12, 7.02], [0.4, 0.26, 0.2], { mode: 'none' });
+  for (let i = 0; i < 6; i++) b.box(['metalRed', 'metalYellow', 'metalBlue', 'metalGreen'][i % 4], [-3.75 + i * 0.06, 1.11, 7.02], [0.05, 0.2, 0.012], { mode: 'vtx', subdiv: 2 });
   // coffee cup (still warm?) + the note
-  b.cylinder('plasticWhite', [-2.05, 1.0, 7.25], 0.04, 0.12, { segments: 12, radiusTop: 0.046, subdiv: 2 });
-  b.cylinder('plasticBlack', [-2.05, 1.12, 7.25], 0.047, 0.012, { segments: 12, subdiv: 1 });
+  b.cylinder('plasticWhite', [-2.05, 1.0, 7.05], 0.04, 0.12, { segments: 12, radiusTop: 0.046, subdiv: 2 });
+  b.cylinder('plasticBlack', [-2.05, 1.12, 7.05], 0.047, 0.012, { segments: 12, subdiv: 1 });
   {
     const t = signTexture('rulesNote');
     mats.define('noteRules', { map: t, roughness: 0.8 });
-    b.pushEuler(-2.45, 0.998, 7.2, -Math.PI / 2, 0.35, 0, 'YXZ');
+    b.pushEuler(-2.45, 0.998, 7.15, -Math.PI / 2, 0.35, 0, 'YXZ');
     b.quad('noteRules', [0, 0, 0], [1, 0, 0], [0, 1, 0], 0.075, 0.1, { mode: 'vtx', subdiv: 1, uvFit: true, region: 'int' });
     b.pop();
-    ctx.interact({ name: 'rules', pos: new THREE.Vector3(-2.45, 1.0, 7.2), radius: 0.45, prompt: () => '[E] READ NOTE', action: (g) => g.showNote('rules') });
+    ctx.interact({ name: 'rules', pos: new THREE.Vector3(-2.45, 1.0, 7.15), radius: 0.45, prompt: () => '[E] READ NOTE', action: (g) => g.showNote('rules') });
   }
-  // candy rack in front of the counter
-  b.box('metalShelf', [-3.0, 0.45, 6.85], [0.9, 0.9, 0.25], { mode: 'vtx', subdiv: 3 });
-  for (const y of [0.25, 0.55, 0.85]) fillRun(-3.42, -2.58, y, 6.74, -1, 0.2, 'x', { kinds: ['candy'], gap: 0.03 });
 
   // behind the counter: cigarette rack on the south wall + phone + clock
   b.box('metalDark', [-2.4, 1.85, (SITE.store.z1 - SITE.store.wallT) - 0.18], [3.4, 1.3, 0.32], { lm: 16, skip: ['pz'] });
@@ -321,11 +330,11 @@ export function buildInterior(ctx) {
   // pendant lamps above the counter (warm domes)
   for (const px of [-1.4, -3.3]) {
     const y = 2.42;
-    b.cylinder('plasticBlack', [px, y + 0.18, 7.35], 0.006, SITE.store.ceilY - y - 0.18, { segments: 4, subdiv: 1 });
-    b.cylinder('metalRed', [px, y, 7.35], 0.25, 0.2, { segments: 20, radiusTop: 0.06, caps: [false, true], subdiv: 2 });
-    b.cylinder('emPendant', [px, y + 0.03, 7.35], 0.07, 0.005, { segments: 16, mode: 'none', caps: [true, false] });
-    b.cylinder('plasticBlack', [px, y + 0.005, 7.35], 0.235, 0.004, { segments: 20, mode: 'vtx', caps: [true, false], subdiv: 1 });
-    ctx.light({ kind: 'point', group: GROUP.STORE, pos: [px, y - 0.04, 7.35], radius: 0.08, color: 0xffa860, intensity: 5.5, axis: [0, -1, 0], lambert: 0.5, cone: [-0.05, 0.35], range: 11, soft: 0.2, glow: { power: 0.8, exterior: false, down: 0.9, color: 0xffb070 } });
+    b.cylinder('plasticBlack', [px, y + 0.18, 7.15], 0.006, SITE.store.ceilY - y - 0.18, { segments: 4, subdiv: 1 });
+    b.cylinder('metalRed', [px, y, 7.15], 0.25, 0.2, { segments: 20, radiusTop: 0.06, caps: [false, true], subdiv: 2 });
+    b.cylinder('emPendant', [px, y + 0.03, 7.15], 0.07, 0.005, { segments: 16, mode: 'none', caps: [true, false] });
+    b.cylinder('plasticBlack', [px, y + 0.005, 7.15], 0.235, 0.004, { segments: 20, mode: 'vtx', caps: [true, false], subdiv: 1 });
+    ctx.light({ kind: 'point', group: GROUP.STORE, pos: [px, y - 0.04, 7.15], radius: 0.08, color: 0xffa860, intensity: 5.5, axis: [0, -1, 0], lambert: 0.5, cone: [-0.05, 0.35], range: 11, soft: 0.2, glow: { power: 0.8, exterior: false, down: 0.9, color: 0xffb070 } });
   }
 
   // ================================================================== CEILING FIXTURES (troffers)
@@ -340,8 +349,8 @@ export function buildInterior(ctx) {
   });
   // light bounced off the floor and shelves onto the ceiling / upper walls (the bake is
   // direct-only); on the sales-floor circuit so it goes dark with the store
-  for (const zc of [2.2, 6.9]) {
-    ctx.light({ kind: 'rect', pos: [-5.0, 0.3, zc], u: [1, 0, 0], v: [0, 0, 1], size: [8.4, 4.5], color: 0xffe0c0, intensity: 2.5, group: GROUP.STORE, axis: [0, 1, 0], lambert: 1.0, cone: [-0.05, 0.2], range: 10, soft: 1.3 });
+  for (const [zc, sz] of [[3.25, 6.4], [7.95, 2.3]]) {
+    ctx.light({ kind: 'rect', pos: [-5.0, 0.3, zc], u: [1, 0, 0], v: [0, 0, 1], size: [8.4, sz], color: 0xffe0c0, intensity: 2.5, group: GROUP.STORE, axis: [0, 1, 0], lambert: 1.0, cone: [-0.05, 0.2], range: 10, soft: 1.3 });
   }
   // exit sign above the entrance (inside)
   {

@@ -67,7 +67,7 @@ export class MaterialLib {
     this.all = [];
     this.envMaps = { ext: null, int: null, back: null };
     this.boxes = {
-      int: { min: new THREE.Vector3(SITE.backX, 0, SITE.store.z0 + 0.3), max: new THREE.Vector3(-0.3, 3.0, SITE.store.z1 - 0.3), pos: new THREE.Vector3(-5.0, 1.6, 3.75) },
+      int: { min: new THREE.Vector3(SITE.backX, 0, SITE.store.z0 + 0.3), max: new THREE.Vector3(-0.3, 3.0, SITE.officeZ), pos: new THREE.Vector3(-5.0, 1.6, 3.5) },
       back: { min: new THREE.Vector3(SITE.store.x0 + 0.3, 0, SITE.store.z0 + 0.3), max: new THREE.Vector3(SITE.backX - 0.15, 3.0, SITE.store.z1 - 0.3), pos: new THREE.Vector3(-14.0, 1.5, 6.0) },
     };
     this.custom = {};

@@ -10,6 +10,9 @@ export const SITE = {
   // the back rooms reuse the original layout, rotated a quarter turn behind the sales floor:
   // world = (-oz + bx, y, ox + bz), rotation -90 deg about Y
   backXf: { x: -3.5, z: 9.6, rot: -Math.PI / 2 },
+  // sales floor / back office partition (north face) behind the solid south end of the front:
+  // the bottle shelving stands against it, seen at an angle through the big window (reference)
+  officeZ: 6.6, officeDoor: { x0: -6.4, x1: -5.5 },
   door: { z0: 2.0, z1: 3.0, h: 2.3 },
   greenDoor: { x0: -3.0, x1: -2.0, h: 2.15 }, // south wall, opens behind the counter
   windows: [[0.0, 2.0], [3.0, 6.0]],

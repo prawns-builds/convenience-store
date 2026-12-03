@@ -174,6 +174,12 @@ export function buildStore(ctx) {
   ceilB(OX0 + T, -7.0, PZ + PT, 10.4);
   ceilB(OX0 + T, -7.0, 10.52, OZ1 - T);
   b.pop();
+  // sales floor / back office partition (the bottle shelving stands on its north face)
+  const OZ = SITE.officeZ, OD = SITE.officeDoor;
+  wallX(b, { x0: BX, x1: -T, z0: OZ, z1: OZ + PT, y1: S.ceilY, extSide: 'pz', ext: false, intMat: 'plaster', intRegion: 'int', intRegion2: 'int', band: false,
+    openings: [{ x0: OD.x0, x1: OD.x1, y0: 0, y1: 2.1 }] });
+  b.box('frame', [(OD.x0 + OD.x1) / 2, 2.13, OZ + PT / 2], [OD.x1 - OD.x0 + 0.12, 0.06, PT + 0.04], { mode: 'vtx', subdiv: 1, region: 'int' });
+  buildDoor(ctx, { kind: 'wood', hinge: [OD.x1, 0, OZ + PT / 2], width: OD.x1 - OD.x0, height: 2.1, axis: 'x', swing: 1, mirror: true, region: 'int', name: 'counterDoor', sign: 'employees' });
   // interior doors (dynamic; authored directly in world space)
   buildDoor(ctx, { kind: 'wood', hinge: [BX - 0.075, 0, 0.35], width: 0.9, height: 2.1, axis: 'z', swing: -1, region: 'int', name: 'restroomDoor', sign: 'restroom' });
   buildDoor(ctx, { kind: 'wood', hinge: [BX - 0.075, 0, 4.3], width: 0.9, height: 2.1, axis: 'z', swing: -1, mirror: true, region: 'int', name: 'stockDoor', sign: 'employees' });
@@ -299,8 +305,8 @@ export function buildStore(ctx) {
   // ------------------------------------------------------------------ ceilings (drop ceiling, faces down)
   const ceil = (x0, x1, z0, z1, region, mat = 'ceilingTile') => b.quad(mat, [(x0 + x1) / 2, S.ceilY, (z0 + z1) / 2], [1, 0, 0], [0, 0, 1], (x1 - x0) / 2, (z1 - z0) / 2, { region, lm: 14 });
   // sales floor ceiling with 2 missing tiles (open to dark plenum)
-  const missing = [[-7.62, -7.01, 3.66, 4.27], [-3.05, -2.44, 6.10, 6.71]];
-  const cx0 = BX, cx1 = -T, cz0 = S.z0 + T, cz1 = S.z1 - T;
+  const missing = [[-7.62, -7.01, 3.66, 4.27], [-3.05, -2.44, 5.49, 6.10]];
+  const cx0 = BX, cx1 = -T, cz0 = S.z0 + T, cz1 = SITE.officeZ;
   // split ceiling into strips around missing tiles (simple: cut along x at the missing tiles)
   const xsCut = [cx0, cx1];
   for (const m of missing) xsCut.push(m[0], m[1]);
@@ -321,13 +327,17 @@ export function buildStore(ctx) {
     // plenum void: black inward-facing box above the hole
     b.box('emBlack', [(m[0] + m[1]) / 2, S.ceilY + 0.5, (m[2] + m[3]) / 2], [m[1] - m[0], 1.0, m[3] - m[2]], { faces: ['py', 'px', 'nx', 'pz', 'nz'], region: 'int', mode: 'none', flip: true });
   }
+  // back office ceiling
+  ceil(BX, -T, SITE.officeZ + 0.15, S.z1 - T, 'int');
   // T-bar wall angle trim
   b.box('plasticWhite', [(cx0 + cx1) / 2, S.ceilY - 0.01, cz0 + 0.01], [cx1 - cx0, 0.02, 0.02], { mode: 'vtx', subdiv: 1, region: 'int' });
 
   // interior baseboards (rubber cove base)
   const base = (x0, x1, z0, z1, region) => b.box('plasticBlack', [(x0 + x1) / 2, 0.05, (z0 + z1) / 2], [x1 - x0, 0.1, z1 - z0], { mode: 'vtx', subdiv: 1, region, skip: ['ny'] });
   // along the partition (between its two doors), the north wall and the south wall
-  base(BX, BX + 0.012, cz0, 0.35, 'int'); base(BX, BX + 0.012, 1.25, 3.4, 'int'); base(BX, BX + 0.012, 4.3, cz1, 'int');
+  const zs = S.z1 - T, oz = SITE.officeZ, od = SITE.officeDoor;
+  base(BX, BX + 0.012, cz0, 0.35, 'int'); base(BX, BX + 0.012, 1.25, 3.4, 'int'); base(BX, BX + 0.012, 4.3, zs, 'int');
   base(BX, -T, cz0, cz0 + 0.012, 'int');
-  base(BX, GD.x0, cz1 - 0.012, cz1, 'int'); base(GD.x1, -T, cz1 - 0.012, cz1, 'int');
+  base(BX, od.x0, oz - 0.012, oz, 'int'); base(od.x1, -T, oz - 0.012, oz, 'int');
+  base(BX, GD.x0, zs - 0.012, zs, 'int'); base(GD.x1, -T, zs - 0.012, zs, 'int');
 }

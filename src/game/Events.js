@@ -47,7 +47,7 @@ export class Events {
     W.scene.add(this.figPump);
     // a figure that only exists on the CCTV feed (aisle 2)
     this.figCCTV = makeFigure(mat);
-    this.figCCTV.position.set(-6.9, 0, 3.75);
+    this.figCCTV.position.set(-6.9, 0, 3.47);
     this.figCCTV.rotation.y = Math.PI / 2;
     this.figCCTV.traverse((o) => o.layers.set(LAYER_CCTV_ONLY));
     W.scene.add(this.figCCTV);
