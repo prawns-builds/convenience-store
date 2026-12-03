@@ -312,7 +312,7 @@ export function makeGroundMaterial(tex) {
       // under the canopy: wind-blown rain and run-off still leave sheets of water
       // (sheltered slabs hold wider sheets of standing water: the reference's floor under the
       // canopy mirrors the van and the pumps)
-      float puddle = smoothstep(mix(0.6, 0.68, exposure), mix(0.7, 0.75, exposure), pud) * mix(0.85, 1.0, exposure) * uRain;
+      float puddle = smoothstep(mix(0.6, 0.645, exposure), mix(0.7, 0.725, exposure), pud) * mix(0.85, 1.0, exposure) * uRain;
       float damp = mix(0.82, 1.0, exposure);
       float wetAmt = damp * uRain;
       alb *= mix(1.0, 0.42, wetAmt * (1.0 - wGrass * 0.4));
